@@ -1,10 +1,10 @@
 # G6-Sweet-Liberty-Niner-Atlas
 Calander App w/ smart features
 
-### Team Lead
+### Team Lead/Scrum Master
 Aidan Weyandt
 
-### Members
+### Members/Developers
 Ashley Lowrey 
 
 Angel Villar Nolasco 
