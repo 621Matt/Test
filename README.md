@@ -2,7 +2,7 @@
 Calander App w/ smart features
 
 ## NOTE
-Frontend and backend work are being done in Parallel on the DEV Branch. Once the sprint is completed, it gets merged with MAIN.
+Frontend and backend work are being done in Parallel on their respective dev branch. With a master dev branch for easier traceability and troubleshooting. Once the sprint is complete, it is merged into MAIN.
  
 ---
 
