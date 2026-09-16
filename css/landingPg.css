@@ -1,102 +1,160 @@
+/* =========================================================
+   RESET
+   ========================================================= */
+
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-body,
-html {
-    height: 100%;
+html,
+body {
+    min-height: 100%;
     font-family: "Poppins", sans-serif;
 }
 
-/* landing Container with Dark Overlay */
+
+/* =========================================================
+   LANDING PAGE
+   ========================================================= */
+
 .landing {
     position: relative;
+
     width: 100%;
-    height: 100vh;
-    background:
-        linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
-        url("../images/landingPg-background-1.avif") center/cover no-repeat;
+    min-height: calc(100vh - 70px);
+
     display: flex;
-    flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+
     text-align: center;
-    color: #ffffff;
+
+    background:
+        linear-gradient(
+            var(--landing-overlay),
+            var(--landing-overlay)
+        ),
+        url("../images/landingPg-background-1.avif")
+        center / cover
+        no-repeat;
+
+    color: var(--landing-text);
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
 }
 
-/* Top Navigation Header */
-.landing-header {
-    position: absolute;
-    top: 0;
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-    padding: 20px 30px;
-}
 
-.btn-signin {
-    background: rgba(255, 255, 255, 0.15);
-    color: #ffffff;
-    padding: 10px 24px;
-    font-size: 1.1rem;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 30px;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-    transition: all 0.2s ease;
-}
+/* =========================================================
+   CONTENT
+   ========================================================= */
 
-.btn-signin:hover {
-    background: rgba(255, 255, 255, 0.25);
-}
-
-/* general Content */
 .landing-content {
     display: flex;
     flex-direction: column;
     align-items: center;
+
     gap: 16px;
+
+    padding: 40px 20px;
 }
 
+
+/* =========================================================
+   TITLE
+   ========================================================= */
+
 .title {
-    font-size: 7rem;
+    font-size: clamp(4rem, 8vw, 7rem);
+
     font-weight: 400;
-    letter-spacing: -1px;
-    text-shadow: 0 10px 8px rgba(0, 0, 0, 0.6);
+    line-height: 1;
+
+    letter-spacing: -2px;
+
+    color: var(--landing-text);
 }
 
 .title-highlight {
-    color: #66A629;
+    color: var(--niner-light-green);
 }
+
+
+/* =========================================================
+   SUBTITLE
+   ========================================================= */
 
 .subtitle {
-    font-size: 1.8rem;
+    color: var(--landing-subtitle);
+
+    font-size: clamp(1rem, 2vw, 1.8rem);
+
     font-weight: 300;
-    color: #f0f0f0;
+
     letter-spacing: 0.5px;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
+
+/* =========================================================
+   JOIN BUTTON
+   ========================================================= */
+
 .btn-join {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
     margin-top: 20px;
-    background-color: #66A629;
-    color: #ffffff;
-    padding: 14px 44px;
-    font-size: 1.25rem;
-    font-weight: 400;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    padding: 13px 38px;
+
+    border: 1px solid var(--niner-light-green);
     border-radius: 30px;
+
+    background: transparent;
+
+    color: var(--landing-text);
+
+    text-decoration: none;
+
+    font-size: 1.1rem;
+    font-weight: 500;
+
     cursor: pointer;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+
     transition:
-        transform 0.2s ease,
-        filter 0.2s ease;
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn-join:hover {
-    filter: brightness(1.1);
+    background: var(--niner-light-green);
+    color: #ffffff;
+
     transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .landing {
+        min-height: calc(100vh - 110px);
+    }
+
+    .title {
+        letter-spacing: -1px;
+    }
+
+    .subtitle {
+        max-width: 90%;
+    }
+
 }

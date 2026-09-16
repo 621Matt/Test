@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Niner Atlas - Sign Up</title>
+
+    <script>
+        (() => {
+            const savedTheme =
+                localStorage.getItem("niner-atlas-theme");
+
+            const systemTheme =
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                savedTheme || systemTheme
+            );
+        })();
+    </script>
+
+    <link rel="stylesheet" href="css/themes.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text-primary);
+        }
+
+        .placeholder-page {
+            min-height: calc(100vh - 70px);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            text-align: center;
+        }
+
+        .placeholder-page h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .placeholder-page p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <t-header></t-header>
+
+    <main class="placeholder-page">
+
+        <div>
+            <h1>Sign Up</h1>
+            <p>Work in Progress</p>
+        </div>
+
+    </main>
+
+    <script src="js/t-header.js"></script>
+
+</body>
+
+</html>

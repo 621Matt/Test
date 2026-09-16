@@ -9,6 +9,9 @@ Frontend and backend work are being done in Parallel on the DEV Branch. Once the
 #### Description
 It is a student calendar that can curate schedules and pull live information about on-campus events from UREC, the Career Center, and the CCI Newsletter, and it will help create custom schedules based on the student's information and input.
 
+
+### Software Needed to run
+- Live Server Extenstion - VSCODE
 ---
 
 ## Features
@@ -22,9 +25,11 @@ It is a student calendar that can curate schedules and pull live information abo
 
 ## Software Stack
 ### Frontend
-- HTML
-- CSS
-- 
+- HTML5
+- CSS3
+- JavaScript
+- Web Components
+- Google Fonts
 
 ### Backend
 - MySQL
