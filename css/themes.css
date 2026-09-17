@@ -52,6 +52,11 @@ html[data-theme="dark"] {
     --landing-subtitle:
         #eeeeee;
 
+
+
+    /* Resource Page */
+    --searchbar-color: #ffffff;
+
 }
 
 
@@ -103,6 +108,10 @@ html[data-theme="light"] {
 
     --landing-subtitle:
         #2f3732;
+
+
+    /* Resource Page */
+    --searchbar-color: #000000;
 
 }
 
