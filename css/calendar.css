@@ -1,0 +1,882 @@
+/* =========================================================
+   RESET
+   ========================================================= */
+
+* {
+
+    box-sizing:
+        border-box;
+
+    margin:
+        0;
+
+    padding:
+        0;
+
+}
+
+
+html,
+body {
+
+    min-height:
+        100%;
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+}
+
+
+body {
+
+    background:
+        var(--background);
+
+    color:
+        var(--text-primary);
+
+}
+
+
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.calendar-page {
+
+    width:
+        min(1600px, 98%);
+
+    margin:
+        0 auto;
+
+    padding:
+        20px 0 40px;
+
+}
+
+
+/* =========================================================
+   CALENDAR CONTAINER
+   ========================================================= */
+
+.calendar-shell {
+
+    width:
+        100%;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        14px;
+
+    background:
+        var(--calendar-background);
+
+}
+
+
+/* =========================================================
+   TOP BAR
+   ========================================================= */
+
+.calendar-topbar {
+
+    min-height:
+        72px;
+
+    padding:
+        14px 18px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        20px;
+
+    background:
+        var(--calendar-background);
+
+}
+
+
+.calendar-title-area h1 {
+
+    color:
+        var(--text-primary);
+
+    font-size:
+        24px;
+
+    font-weight:
+        600;
+
+    letter-spacing:
+        -0.02em;
+
+}
+
+
+/* =========================================================
+   VIEW TOGGLE
+   ========================================================= */
+
+.calendar-view-toggle {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    padding:
+        3px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        9px;
+
+    background:
+        var(--toggle-background);
+
+}
+
+
+.view-toggle {
+
+    padding:
+        7px 15px;
+
+    border:
+        none;
+
+    border-radius:
+        7px;
+
+    background:
+        transparent;
+
+    color:
+        var(--text-secondary);
+
+    font-family:
+        "Poppins",
+        sans-serif;
+
+    font-size:
+        12px;
+
+    font-weight:
+        500;
+
+    cursor:
+        pointer;
+
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+
+}
+
+
+.view-toggle:hover {
+
+    color:
+        var(--text-primary);
+
+}
+
+
+.view-toggle.active {
+
+    background:
+        var(--niner-green);
+
+    color:
+        #ffffff;
+
+}
+
+
+/* =========================================================
+   VIEW SWITCHING
+   ========================================================= */
+
+.calendar-view {
+
+    display:
+        none;
+
+}
+
+
+.calendar-view.active-view {
+
+    display:
+        block;
+
+}
+
+
+/* =========================================================
+   MONTH VIEW
+   ========================================================= */
+
+.calendar-grid {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
+}
+
+
+/* =========================================================
+   WEEKDAY HEADERS
+   ========================================================= */
+
+.weekday {
+
+    min-height:
+        46px;
+
+    padding:
+        12px 14px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    border-top:
+        1px solid var(--border);
+
+    border-right:
+        1px solid var(--border);
+
+    background:
+        var(--calendar-cell);
+
+    color:
+        var(--text-secondary);
+
+    font-size:
+        13px;
+
+    font-weight:
+        500;
+
+}
+
+
+.weekday:nth-child(7) {
+
+    border-right:
+        none;
+
+}
+
+
+/* =========================================================
+   MONTH CELLS
+   ========================================================= */
+
+.calendar-day {
+
+    position:
+        relative;
+
+    min-height:
+        165px;
+
+    padding:
+        10px 12px;
+
+    border-top:
+        1px solid var(--border);
+
+    border-right:
+        1px solid var(--border);
+
+    background:
+        var(--calendar-cell);
+
+    transition:
+        background 0.15s ease;
+
+}
+
+
+.calendar-day:hover {
+
+    background:
+        var(--calendar-hover);
+
+}
+
+
+.calendar-day:nth-child(7n) {
+
+    border-right:
+        none;
+
+}
+
+
+.day-number {
+
+    display:
+        inline-block;
+
+    color:
+        var(--text-primary);
+
+    font-size:
+        13px;
+
+    font-weight:
+        500;
+
+}
+
+
+.outside-month .day-number {
+
+    color:
+        var(--text-muted);
+
+}
+
+
+/* =========================================================
+   WEEK HEADER
+   ========================================================= */
+
+.week-header {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        70px
+        repeat(
+            7,
+            minmax(115px, 1fr)
+        );
+
+    min-width:
+        950px;
+
+    border-top:
+        1px solid var(--border);
+
+    border-bottom:
+        1px solid var(--border);
+
+    background:
+        var(--calendar-cell);
+
+}
+
+
+.week-time-header {
+
+    min-height:
+        68px;
+
+    border-right:
+        1px solid var(--border);
+
+}
+
+
+.week-day-header {
+
+    min-height:
+        68px;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-right:
+        1px solid var(--border);
+
+}
+
+
+.week-day-header:last-child {
+
+    border-right:
+        none;
+
+}
+
+
+.week-day-header span {
+
+    color:
+        var(--text-secondary);
+
+    font-size:
+        11px;
+
+}
+
+
+.week-day-header strong {
+
+    margin-top:
+        3px;
+
+    color:
+        var(--text-primary);
+
+    font-size:
+        18px;
+
+    font-weight:
+        500;
+
+}
+
+
+/* Current / selected date */
+
+.week-day-header.selected-day span {
+
+    color:
+        var(--text-primary);
+
+}
+
+
+.week-day-header.selected-day strong {
+
+    width:
+        34px;
+
+    height:
+        34px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        50%;
+
+    background:
+        var(--niner-green);
+
+    color:
+        #ffffff;
+
+}
+
+
+/* =========================================================
+   WEEK BODY
+   ========================================================= */
+
+#week-view {
+
+    overflow-x:
+        auto;
+
+}
+
+
+.week-body {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        70px
+        repeat(
+            7,
+            minmax(115px, 1fr)
+        );
+
+    min-width:
+        950px;
+
+}
+
+
+.week-time {
+
+    min-height:
+        68px;
+
+    padding:
+        7px 10px;
+
+    border-right:
+        1px solid var(--border);
+
+    border-bottom:
+        1px solid var(--border);
+
+    color:
+        var(--text-muted);
+
+    font-size:
+        10px;
+
+    text-align:
+        right;
+
+}
+
+
+.week-slot {
+
+    min-height:
+        68px;
+
+    border-right:
+        1px solid var(--border);
+
+    border-bottom:
+        1px solid var(--border);
+
+    background:
+        var(--calendar-cell);
+
+    transition:
+        background 0.15s ease;
+
+}
+
+
+.week-slot:hover {
+
+    background:
+        var(--calendar-hover);
+
+}
+
+
+.week-slot:nth-child(8n) {
+
+    border-right:
+        none;
+
+}
+
+
+/* =========================================================
+   DAY VIEW HEADER
+   ========================================================= */
+
+.day-view-header {
+
+    min-height:
+        70px;
+
+    padding:
+        14px 90px;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    justify-content:
+        center;
+
+    border-top:
+        1px solid var(--border);
+
+    border-bottom:
+        1px solid var(--border);
+
+    background:
+        var(--calendar-cell);
+
+}
+
+
+.day-view-header span {
+
+    color:
+        var(--text-secondary);
+
+    font-size:
+        11px;
+
+}
+
+
+.day-view-header strong {
+
+    margin-top:
+        2px;
+
+    color:
+        var(--text-primary);
+
+    font-size:
+        17px;
+
+    font-weight:
+        500;
+
+}
+
+
+/* =========================================================
+   DAY SCHEDULE
+   ========================================================= */
+
+.day-schedule {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        80px 1fr;
+
+}
+
+
+.day-time {
+
+    min-height:
+        72px;
+
+    padding:
+        8px 12px;
+
+    border-right:
+        1px solid var(--border);
+
+    border-bottom:
+        1px solid var(--border);
+
+    color:
+        var(--text-muted);
+
+    font-size:
+        10px;
+
+    text-align:
+        right;
+
+}
+
+
+.day-slot {
+
+    min-height:
+        72px;
+
+    border-bottom:
+        1px solid var(--border);
+
+    background:
+        var(--calendar-cell);
+
+    transition:
+        background 0.15s ease;
+
+}
+
+
+.day-slot:hover {
+
+    background:
+        var(--calendar-hover);
+
+}
+
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+.calendar-shell::-webkit-scrollbar,
+#week-view::-webkit-scrollbar {
+
+    width:
+        8px;
+
+    height:
+        8px;
+
+}
+
+
+.calendar-shell::-webkit-scrollbar-track,
+#week-view::-webkit-scrollbar-track {
+
+    background:
+        var(--background);
+
+}
+
+
+.calendar-shell::-webkit-scrollbar-thumb,
+#week-view::-webkit-scrollbar-thumb {
+
+    background:
+        var(--scroll-thumb);
+
+    border-radius:
+        10px;
+
+}
+
+
+.calendar-shell::-webkit-scrollbar-thumb:hover,
+#week-view::-webkit-scrollbar-thumb:hover {
+
+    background:
+        var(--scroll-thumb-hover);
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media
+(max-width: 1100px) {
+
+    .calendar-page {
+
+        width:
+            100%;
+
+        padding:
+            12px;
+
+    }
+
+
+    .calendar-shell {
+
+        border-radius:
+            10px;
+
+    }
+
+
+    .calendar-day {
+
+        min-height:
+            130px;
+
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media
+(max-width: 750px) {
+
+    .calendar-topbar {
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+    }
+
+
+    .calendar-title-area h1 {
+
+        font-size:
+            20px;
+
+    }
+
+
+    .calendar-view-toggle {
+
+        width:
+            100%;
+
+    }
+
+
+    .view-toggle {
+
+        flex:
+            1;
+
+    }
+
+
+    #month-view {
+
+        overflow-x:
+            auto;
+
+    }
+
+
+    .calendar-grid {
+
+        min-width:
+            850px;
+
+    }
+
+
+    .calendar-day {
+
+        min-height:
+            120px;
+
+    }
+
+
+    .day-view-header {
+
+        padding:
+            14px 20px;
+
+    }
+
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Niner Atlas</title>
+
+    <!-- Load saved theme before page renders -->
+    <script>
+        (() => {
+
+            const savedTheme =
+                localStorage.getItem("niner-atlas-theme");
+
+            const systemTheme =
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                savedTheme || systemTheme
+            );
+
+        })();
+    </script>
+
+    <!-- Global Theme -->
+    <link rel="stylesheet" href="css/themes.css">
+
+    <!-- Landing Page Styles -->
+    <link rel="stylesheet" href="css/landingPg.css">
+
+    <!-- Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+</head>
+
+
+<body>
+
+    <!-- Shared Navigation -->
+    <t-header></t-header>
+
+
+    <main class="landing">
+
+        <div class="landing-content">
+
+            <h1 class="title">
+
+                <span class="title-highlight">
+                    Niner
+                </span>
+
+                Atlas
+
+            </h1>
+
+
+            <p class="subtitle">
+                Calendar - Campus Events - Helpful Resources
+            </p>
+
+
+            <a
+                href="signup.html"
+                class="btn-join">
+
+                Join Now
+
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- Shared Header Component -->
+    <script src="js/t-header.js"></script>
+
+</body>
+
+</html>
