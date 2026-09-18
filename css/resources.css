@@ -57,10 +57,28 @@ html {
 }
 
 .submit {
-    border-color: #5b8c32;
-    background-color: #5b8c32;
-    border-radius: 30px;
+    /* border-color: var(--niner-green); */
+    background-color: #ffffff;
+    /* border-radius: 30px; */
     cursor: pointer;
+    width: 50px;
+    height: 50px;
+    border: none;
+}
+
+/* .submit:hover {
+    border-radius: 100px;
+    border-color: var(--niner-green);
+    background-color: #414a54;
+} */
+
+.search-icon {
+    width: 30px;
+    height: 30px;
+    /* max-width: none; */
+    background-color: transparent;
+    /* color: red;
+    fill: none; */
 }
 
 /* Featured Resources Outer Box */
@@ -91,7 +109,8 @@ html {
 .btn-view {
     background: none;
     border: none;
-    color: #5b8c32;
+    color: var(--niner-green);
+    /* color: #005035; */
     font-weight: 500;
     font-size: 0.95rem;
     cursor: pointer;
@@ -108,7 +127,8 @@ html {
 
 /* Individual Card */
 .resource {
-    background-color: #e2e9dc;
+    /* background-color: #e2e9dc; */
+    background-color: var(--resource-card);
     border-radius: 20px;
     padding: 16px;
     display: flex;
@@ -117,6 +137,10 @@ html {
     min-width: 0;
     box-sizing: border-box;
 }
+
+/* .resource:hover { */
+    /* width: ; */
+/* } */
 
 .resource-img {
     width: 100%;
@@ -130,12 +154,13 @@ html {
     font-size: 1rem;
     font-weight: 600;
     margin: 14px 0 6px;
-    color: #1a1a1a;
+    color: --text-primary;
 }
 
 .resource-info {
     font-size: 0.85rem;
-    color: #4a5568;
+    /* color: #4a5568; */
+    color: --text-primary;
     line-height: 1.4;
     margin: 0 0 16px 0;
     flex-grow: 1;
@@ -144,7 +169,8 @@ html {
 /* More Info A tag */
 .btn-more {
     width: 100%;
-    background-color: #5b8c32;
+    background-color: var(--niner-green);
+    /* background-color: --niner-green; */
     color: #ffffff;
     border: none;
     border-radius: 50px;
@@ -157,5 +183,5 @@ html {
 }
 
 .btn-more:hover {
-    opacity: 0.9;
+    opacity: 0.7;
 }
