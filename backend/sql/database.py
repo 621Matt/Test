@@ -7,12 +7,9 @@ from typing import Annotated
 from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException
 
-# from sql.models import Users
+# from sql.models import Accounts
 import sql.models
 from sql.validation import AccountValidation
-
-# this imports the encryption algorithm for SHA-256 encryption stored ind encryption.py
-from encryption import hash_password, verify_password
 
 # These variables are hardcoded for my PC's settiongs for SQL Workbench CE.
 # For now, you can modify these to the settings you may have for you,
@@ -45,9 +42,9 @@ db_dependency = Annotated[Session, Depends(get_db)]
 # ----- functions for navigating the database -----
 
 def CreateAccount(user: AccountValidation, db: Session):
-    query = select(sql.models.Users).where(
-        (sql.models.Users.username == user.username) | 
-        (sql.models.Users.email == user.email)
+    query = select(sql.models.Accounts).where(
+        (sql.models.Accounts.username == user.username) | 
+        (sql.models.Accounts.email == user.email)
     )
     existing_user = db.execute(query).scalar_one_or_none()
     
@@ -57,15 +54,7 @@ def CreateAccount(user: AccountValidation, db: Session):
             detail="Username or email already exists."
         )
         
-    new_user = sql.models.Users(
-        username=user.username,
-        email=user.email,
-
-        #encripts password before saving it on db
-        password=hash_password(user.password)
-    )
-
-    
+    new_user = sql.models.Accounts(**user.model_dump())
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
@@ -74,7 +63,7 @@ def CreateAccount(user: AccountValidation, db: Session):
     }
         
 def FindUser(username: str, db: Session):
-    query = select(sql.models.Users).where(sql.models.Users.username == username)
+    query = select(sql.models.Accounts).where(sql.models.Accounts.username == username)
     result = db.execute(query)
     user = result.scalar_one_or_none()
     if user is None:
@@ -83,14 +72,8 @@ def FindUser(username: str, db: Session):
 
 def LoginCredentials(username: str, password: str, db: Session):
     user = FindUser(username, db)
-
-    #decripts password and compares it against plaintext version of it.
-    if not verify_password(password, user.password):
-        raise HTTPException(
-            status_code=401,
-            detail="The Username or Password is incorrect"
-        )
-    
+    if user.password != password:
+        raise HTTPException(status_code=401, detail="The Username or Password is incorrect")
     return {
         'message' : 'Login Successful'
     }
