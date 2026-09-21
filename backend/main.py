@@ -16,7 +16,7 @@ sql.models.Base.metadata.create_all(bind=engine)
 @app.post('/create_account', status_code=status.HTTP_201_CREATED)
 async def CreateAccountHandler(user: AccountValidation, db: db_dependency):
     return CreateAccount(user, db)
-    # new_user = sql.models.Accounts(**user.model_dump())
+    # new_user = sql.models.Users(**user.model_dump())
     # db.add(new_user)
     # db.commit()
     # db.refresh(new_user)
@@ -27,7 +27,7 @@ async def CreateAccountHandler(user: AccountValidation, db: db_dependency):
 @app.get('/users/{username}', status_code=status.HTTP_200_OK)
 async def FindUserHandler(username: str, db: db_dependency):
     return FindUser(username, db)
-    # query = select(sql.models.Accounts).where(sql.models.Accounts.username == username)
+    # query = select(sql.models.Users).where(sql.models.Users.username == username)
     # result = db.execute(query)
     # user = result.scalar_one_or_none()
     # if user is None:
