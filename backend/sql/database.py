@@ -2,6 +2,8 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 import urllib.parse
+import os
+from dotenv import load_dotenv
 
 from typing import Annotated
 from sqlalchemy.orm import Session
@@ -11,16 +13,19 @@ from fastapi import Depends, HTTPException
 import sql.models
 from sql.validation import AccountValidation
 
-# These variables are hardcoded for my PC's settiongs for SQL Workbench CE.
-# For now, you can modify these to the settings you may have for you,
-# however the finished product should be a default global setting + script that auto connects to the database 
-from sql.security import hash_password, verify_password 
+from sql.security import hash_password, verify_password
 
-username = 'root'
-password = urllib.parse.quote_plus('alpine55@')
-host = 'localhost'
-port = '3306'
-db_name = 'nineratlas'
+# Reads DB_USER/DB_PASSWORD/etc. from a .env file at the project root.
+# load_dotenv() walks upward from this file's directory until it finds
+# .env, so it works no matter where uvicorn is launched from.
+# .env itself is git-ignored — real credentials never get committed.
+load_dotenv()
+
+username = os.environ.get('DB_USER', 'root')
+password = urllib.parse.quote_plus(os.environ.get('DB_PASSWORD', ''))
+host = os.environ.get('DB_HOST', 'localhost')
+port = os.environ.get('DB_PORT', '3306')
+db_name = os.environ.get('DB_NAME', 'nineratlas')
 DATABASE_URL = f'mysql+pymysql://{username}:{password}@{host}:{port}/{db_name}'
 
 engine = create_engine(DATABASE_URL)

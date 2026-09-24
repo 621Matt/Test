@@ -7,23 +7,31 @@ I have yet to add a command for the "pycache" folders, so in the meantime, make 
 * SQL WorkBench Application & Server [(latest ver)](https://dev.mysql.com/downloads/installer/)
 ### Command Line (pip) Installs
 * FastAPI
+* uvicorn
 * SQLAlchemy
 * Pydantic
-* mysql-connector-python
+* PyMySQL
+* python-dotenv
+
+```
+pip install fastapi uvicorn sqlalchemy pydantic pymysql python-dotenv
+```
 
 ### Note:
 _Upon installing SQL Workbench, set up a localhost server. This is what the backend will connect to_
 
 ### Additionally:
+Copy `.env.example` (in the project root) to a new file named `.env`, then fill in the settings for YOUR SQL Server:
 ```
-username = 'root'
-password = urllib.parse.quote_plus('alpine55@')
-host = 'localhost'
-port = '3306'
-db_name = 'nineratlas'
-DATABASE_URL = f'mysql+pymysql://{username}:{password}@{host}:{port}/{db_name}'
+DB_USER=root
+DB_PASSWORD=your_mysql_password_here
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=nineratlas
 ```
-**You will need to change these variables (in database.py) to the settings you set for YOUR SQL Server; otherwise the backend will not connect**
+**Don't put your password in database.py — it reads these values from `.env`, which git ignores so your password never gets committed. Without a correct `.env`, the backend will not connect.**
+
+The `nineratlas` database must exist before starting the backend (`CREATE DATABASE nineratlas;`). The tables are created automatically on startup.
 
 # VSCode Steps
 

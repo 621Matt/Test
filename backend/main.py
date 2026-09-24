@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from typing import Annotated
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -12,6 +13,20 @@ from sql.database import FindUser, CreateAccount, LoginCredentials
 
 app = FastAPI()
 sql.models.Base.metadata.create_all(bind=engine)
+
+# Without this, the browser blocks every fetch() call from the frontend
+# (different port = different origin) even though the request itself
+# would succeed. Only the dev server origins are allowlisted for now.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.post('/create_account', status_code=status.HTTP_201_CREATED)
 async def CreateAccountHandler(user: AccountValidation, db: db_dependency):

@@ -40,6 +40,10 @@ html[data-theme="dark"] {
 
     --niner-gold: #a49665;
 
+    /* Validation error banner (forms) */
+    --error: #ff6b6b;
+    --error-background: rgba(255, 107, 107, 0.12);
+
 
     /* Landing Page */
 
@@ -96,6 +100,10 @@ html[data-theme="light"] {
     --niner-light-green: #66a629;
 
     --niner-gold: #a49665;
+
+    /* Validation error banner (forms) */
+    --error: #c53030;
+    --error-background: rgba(197, 48, 48, 0.08);
 
 
     /* Landing Page */

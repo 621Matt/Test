@@ -1,0 +1,17 @@
+# Real credentials for local services (DB password, etc.) — never commit.
+# See .env.example for the variable names this project expects.
+.env
+
+# Python bytecode cache — regenerated automatically, safe to delete.
+# (Backend README already calls this out as something to avoid committing.)
+__pycache__/
+*.pyc
+
+# macOS Finder metadata
+.DS_Store
+
+# Windows Explorer / shortcut metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
