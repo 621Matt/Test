@@ -29,6 +29,8 @@ DATABASE_URL = f'mysql+pymysql://{username}:{password}@{host}:{port}/{db_name}'
 
 After you've installed everything, simply launch a terminal in VSCode and run ```uvicorn main:app --reload```; everything should start up.
 
+> MAKE SURE YOU HAVE THE SQL SERVER AND FASTAPI SERVER RUNNING BEFORE TESTING THE FUNCTIONS!!
+
 ### The Backend currently can:
 * Create an Account
 * Find an account by username
