@@ -4,7 +4,7 @@ html {
     font-family: 'Poppins', sans-serif;
     margin: 0;
     padding: 0;
-    background-color: --background;
+    background-color: var(--background);
 }
 
 .resourcePg-content {
@@ -18,16 +18,17 @@ html {
 .title {
     font-size: 2.25rem;
     font-weight: 500;
-    color: --text-primary;
+    color: var(--text-primary);
     margin-bottom: 4px;
 }
 
 .subtitle {
     font-size: 1rem;
     font-weight: 400;
-    color: --text-primary;
+    color: var(--text-primary);
     margin-top: 0;
     margin-bottom: 32px;
+    padding-bottom: 5%;
 }
 
 /* Search Bar  */
@@ -39,7 +40,7 @@ html {
     max-width: 480px;
     padding: 12px 24px;
     border: 1.5px solid;
-    border-color: --searchbar-color;
+    border-color: var(--searchbar-color);
     border-radius: 50px;
     margin-bottom: 48px;
     box-sizing: border-box;
@@ -84,11 +85,12 @@ html {
 /* Featured Resources Outer Box */
 .featured-resources {
     border: 1px solid;
-    border-color: --background;
+    border-color: var(--resources-outer-box);
     border-radius: 24px;
     padding: 32px;
     box-sizing: border-box;
     text-align: left;
+    /* padding-bottom: 10%; */
 }
 
 
@@ -98,6 +100,7 @@ html {
     align-items: center;
     width: 100%;
     margin-bottom: 24px;
+    /* padding-top: 10%; */
 }
 
 .featured-resources-header h3 {
@@ -123,6 +126,7 @@ html {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 20px;
+    /* padding-top: 10%; */
 }
 
 /* Individual Card */
@@ -154,13 +158,13 @@ html {
     font-size: 1rem;
     font-weight: 600;
     margin: 14px 0 6px;
-    color: --text-primary;
+    color: var(--text-primary);
 }
 
 .resource-info {
     font-size: 0.85rem;
     /* color: #4a5568; */
-    color: --text-primary;
+    color: var(--text-primary);
     line-height: 1.4;
     margin: 0 0 16px 0;
     flex-grow: 1;
@@ -180,6 +184,7 @@ html {
     cursor: pointer;
     transition: opacity 0.2s ease;
     text-align: center;
+    text-decoration: none;
 }
 
 .btn-more:hover {

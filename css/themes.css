@@ -57,6 +57,9 @@ html[data-theme="dark"] {
     /* Resource Page */
     --searchbar-color: #ffffff;
     --resource-card: #141a21;
+    --resources-outer-box: #ffffff;
+    --resource-icon-color: #005035;
+
 
 }
 
@@ -114,6 +117,8 @@ html[data-theme="light"] {
     /* Resource Page */
     --searchbar-color: #000000;
     --resource-card: #e2e9dc;
+    --resources-outer-box: #000000;
+    --resource-icon-color: #005035;
 
 }
 
