@@ -1,6 +1,8 @@
 # Real credentials for local services (DB password, etc.) — never commit.
 # See .env.example for the variable names this project expects.
+# we gitignore the atlas database to prevent pulling errors from GitHub + prevent keeping test entries in the database
 .env
+niner_atlasDB.db
 
 # Python bytecode cache — regenerated automatically, safe to delete.
 # (Backend README already calls this out as something to avoid committing.)

@@ -1,7 +1,4 @@
-# How To Test Backend (as of 9/17)
-
-### Reminder: 
-I have yet to add a command for the "pycache" folders, so in the meantime, make sure to delete them and do not commit them; otherwise, changes you make can be disregarded and will not be noticed by FastAPI during testing.
+# How To Test Backend (as of 9/26)
 
 ### Command Line (pip) Installs
 * FastAPI
