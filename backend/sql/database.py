@@ -1,34 +1,20 @@
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
-import urllib.parse
 import os
-from dotenv import load_dotenv
-
 from typing import Annotated
 from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException
 
-# from sql.models import Accounts
 import sql.models
 from sql.validation import AccountValidation
 
 from sql.security import hash_password, verify_password
 
-# Reads DB_USER/DB_PASSWORD/etc. from a .env file at the project root.
-# load_dotenv() walks upward from this file's directory until it finds
-# .env, so it works no matter where uvicorn is launched from.
-# .env itself is git-ignored — real credentials never get committed.
-load_dotenv()
+DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')
+DATABASE_URL = f"sqlite:///{os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')}"
+engine = create_engine(DATABASE_URL);
 
-username = os.environ.get('DB_USER', 'root')
-password = urllib.parse.quote_plus(os.environ.get('DB_PASSWORD', ''))
-host = os.environ.get('DB_HOST', 'localhost')
-port = os.environ.get('DB_PORT', '3306')
-db_name = os.environ.get('DB_NAME', 'nineratlas')
-DATABASE_URL = f'mysql+pymysql://{username}:{password}@{host}:{port}/{db_name}'
-
-engine = create_engine(DATABASE_URL)
 
 Local_session = sessionmaker(bind=engine, autoflush=False)
 

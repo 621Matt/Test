@@ -12,7 +12,7 @@ from sql.database import FindUser, CreateAccount, LoginCredentials
 
 
 app = FastAPI()
-sql.models.Base.metadata.create_all(bind=engine)
+Base.metadata.create_all(bind=engine)
 
 # Without this, the browser blocks every fetch() call from the frontend
 # (different port = different origin) even though the request itself
