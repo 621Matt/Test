@@ -1,5 +1,5 @@
 class THeader extends HTMLElement {
-
+    
     connectedCallback() {
 
         const currentPage =
@@ -610,8 +610,7 @@ class THeader extends HTMLElement {
                     Profile
                 </a>
 
-                <button>Logout</button>
-
+                <button id="logout-button">Logout</button>
             `;
 
         }
@@ -680,6 +679,13 @@ class THeader extends HTMLElement {
 
         `;
 
+const logoutButton = this.querySelector("#logout-button");
+if (logoutButton) {
+    logoutButton.addEventListener("click", () => {
+        localStorage.removeItem("authToken");
+        window.location.href = "index.html";
+    });
+}
 
         /* =====================================================
            THEME TOGGLE
