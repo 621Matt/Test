@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Niner Atlas - Events</title>
+
+    <!-- Load saved theme before page renders -->
+    <script>
+        (() => {
+
+            const savedTheme =
+                localStorage.getItem("niner-atlas-theme");
+
+            const systemTheme =
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                savedTheme || systemTheme
+            );
+
+        })();
+    </script>
+
+    <!-- Global Theme -->
+    <link rel="stylesheet" href="css/themes.css">
+
+    <!-- Landing Page Styles -->
+    <link rel="stylesheet" href="css/events.css">
+
+    <!-- Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+</head>
+
+
+<body>
+
+    <!-- Shared Navigation -->
+    <t-header></t-header>
+
+    <main>
+        <div class="profile-card">
+            <p id="username">-</p>
+            <p id="email">-</p>
+            <p id="id">-</p>
+        </div>
+    </main>
+
+
+    <!-- Shared Header Component -->
+    <script src="js/t-header.js"></script>
+
+
+    <!-- Work in progress, needs to be moved in js folder-->
+    <!-- shows page if user is logged in / token matches -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('authToken');
+
+            if(!token) {
+                window.location=href = 'login.html';
+                return;
+            }
+
+           try {
+                const response = await fetch(`http://localhost:8000/profile/${username}`, {method: 'GET', headers: {'Authorization' : `Bearer ${token}`}});
+
+                if (!response.ok) {
+                    localStorage.removeItem('authToken');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const user = await response.json();
+
+                document.getElementById('username').textContent = user.username;
+                document.getElementById('email').textContent = user.email;
+                document.getElementById('id').textContent = user.id;
+
+           } catch (error) {
+                console.log('oh shit');
+           } 
+        })
+    </script>
+
+</body>
+
+</html>

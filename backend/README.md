@@ -9,9 +9,10 @@ I have yet to add a command for the "pycache" folders, so in the meantime, make 
 * SQLAlchemy
 * Pydantic
 * PyMySQL
+* PyJWT
 
 ```
-pip install fastapi uvicorn sqlalchemy pydantic pymysql
+pip install fastapi uvicorn sqlalchemy pydantic pymysql PyJWT
 ```
 
 # VSCode Steps

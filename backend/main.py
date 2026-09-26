@@ -8,7 +8,8 @@ from sqlalchemy import select
 import sql.models
 from sql.database import engine, get_db, Base, db_dependency
 from sql.validation import AccountValidation, LoginRequest
-from sql.database import FindUser, CreateAccount, LoginCredentials
+from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile
+from auth import validate_token
 
 
 app = FastAPI()
@@ -48,6 +49,11 @@ async def FindUserHandler(username: str, db: db_dependency):
     # if user is None:
     #     raise HTTPException(status_code=404, detail="User not found")
     # return {user.username, user.email}
+
+@app.get('/profile/{username}', status_code=status.HTTP_200_OK)
+async def GetProfileHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    username = payload.get('sub')
+    return GetProfile(username, db, payload)
     
 @app.post('/login', status_code=status.HTTP_200_OK)
 async def LoginCredentialsHandler(credentials: LoginRequest, db: db_dependency):

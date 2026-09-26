@@ -523,13 +523,6 @@ class THeader extends HTMLElement {
             <nav class="t-header__nav">
 
                 <a
-                    href="index.html"
-                    class="${isActive("index.html")}">
-                    Home
-                </a>
-
-
-                <a
                     href="calendar.html"
                     class="${isActive("calendar.html")}">
                     Calendar
@@ -593,23 +586,31 @@ class THeader extends HTMLElement {
 
         }
 
-
-        else {
-
+        else if (currentPage === "index.html") {
+              
             authButtons = `
-
                 <a
                     href="login.html"
                     class="t-header__auth">
                     Sign In
                 </a>
 
+            `;
+        }
+
+        // Add logout functionality
+
+        else {
+
+            authButtons = `
 
                 <a
-                    href="signup.html"
-                    class="t-header__auth t-header__join">
-                    Join Now
+                    href="profile.html"
+                    class="${isActive("profile.html")}">
+                    Profile
                 </a>
+
+                <button>Logout</button>
 
             `;
 

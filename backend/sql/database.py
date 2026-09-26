@@ -10,6 +10,7 @@ import sql.models
 from sql.validation import AccountValidation
 
 from sql.security import hash_password, verify_password
+from auth import create_token, validate_token
 
 DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')
 DATABASE_URL = f"sqlite:///{os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')}"
@@ -77,6 +78,26 @@ def LoginCredentials(username: str, password: str, db: Session):
     # takes ecrypted password, decrypts it, and checks against the one the user entered
     if not verify_password(password, user.password):
         raise HTTPException(status_code=401, detail="The Username or Password is incorrect")
+
+    token = create_token({'sub': user.username})
+
     return {
-        'message' : 'Login Successful'
+        'message' : 'Login Successful', 
+        'access_token' : token,
+        'token_type' : 'bearer',
+        'username' : user.username
+    }
+
+def GetProfile(username, db, payload):
+    auth_user = payload.get('sub')
+    if auth_user != username:
+        raise HTTPException(status_code=403, detail="Access denied!")
+
+    user = FindUser(username, db)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return {
+        "username": user.username,
+        "email": user.email
     }
