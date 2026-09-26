@@ -1,0 +1,193 @@
+/* Base Page & Font Setup */
+body,
+html {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.resourcePg-content {
+    width: 100%;
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* Page Header */
+.title {
+    font-size: 2.25rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-top: 0;
+    margin-bottom: 32px;
+}
+
+/* Search Bar */
+.searchbar {
+    display: flex;
+    flex-direction: row-reverse; /* Places the button/icon on the left visually */
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    padding: 8px 18px;
+    border: 1.5px solid var(--searchbar-color);
+    border-radius: 50px;
+    margin-bottom: 40px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease;
+}
+
+.searchbar:focus-within {
+    border-color: var(--niner-green);
+}
+
+.searchbar-field {
+    width: 100%;
+    margin: 0;
+    font-size: 0.95rem;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    color: #000000;
+}
+
+.searchbar-field::placeholder {
+    color: #718096;
+}
+
+.submit {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 10px;
+}
+
+.search-icon {
+    width: 22px;
+    height: 22px;
+}
+
+/* Resource Cards Section */
+.all-resources {
+    width: 100%;
+}
+
+.resources {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Individual Resource Card */
+.resource {
+    background-color: var(--resource-card);
+    border-radius: 20px;
+    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 20px;
+    row-gap: 4px;
+    text-align: left; /* Overrides parent center alignment */
+}
+
+/* Red Circular Icon Container */
+.resource-icon {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--resource-icon-color);
+    object-fit: contain;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+/* Card Content Header & Text */
+.resource-title {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    align-self: end;
+    margin: 0;
+}
+
+.resource-info {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    line-height: 1.3;
+    align-self: start;
+    margin: 0;
+}
+
+/* Action Button */
+.btn-more {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    background-color: var(--niner-green);
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+    white-space: nowrap;
+}
+
+.btn-more:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+#no-result {
+    display: none;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+    .resource {
+        grid-template-columns: auto 1fr;
+        padding: 18px;
+    }
+
+    .btn-more {
+        grid-row: 3;
+        grid-column: 1 / span 2;
+        
+        /* Prevents full-width stretching */
+        justify-self: center; 
+        width: fit-content;
+        
+        text-align: center;
+        margin-top: 12px;
+        padding: 8px 24px; /* Slightly tighter padding for mobile */
+    }
+}
