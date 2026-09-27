@@ -243,8 +243,10 @@
                 });
 
                 if (response.status === 200) {
-                    // No token/session is issued by the backend, so this is
-                    // just a redirect — nothing is persisted client-side yet.
+                    const info = await response.json();
+                    const token = info.access_token;
+                    localStorage.setItem('authToken', token);
+
                     window.location.href = "calendar.html";
                     return;
                 }
