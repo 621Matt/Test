@@ -77,7 +77,7 @@ main {
 .submit {
     background: transparent;
     border: none;
-    cursor: pointer;
+    /* cursor: pointer; */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -111,19 +111,32 @@ main {
     column-gap: 20px;
     row-gap: 4px;
     text-align: left; /* Overrides parent center alignment */
+
+    transition: transform .3s ease;
+}
+
+.resource:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 20px var(--resource-card-hover);
 }
 
 /* Red Circular Icon Container */
-.resource-icon {
+.resource-icon-box {
     grid-row: 1 / span 2;
     grid-column: 1;
     width: 60px;
     height: 60px;
     border-radius: 50%;
     background-color: var(--resource-icon-color);
-    object-fit: contain;
     padding: 12px;
     box-sizing: border-box;
+}
+
+.resource-icon {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    color: white;
 }
 
 /* Card Content Header & Text */

@@ -63,8 +63,7 @@ html[data-theme="dark"] {
     --resource-card: #141a21;
     --resources-outer-box: #ffffff;
     --resource-icon-color: #005035;
-
-
+    --resource-card-hover: rgba(0, 80, 53, .3)
 }
 
 
@@ -112,14 +111,24 @@ html[data-theme="light"] {
 
     /* Landing Page */
 
-    --landing-overlay:
-        rgba(255, 255, 255, 0.56);
+    /* --landing-overlay:
+        rgba(230, 226, 226, 0.749);
 
     --landing-text:
         #17201b;
 
     --landing-subtitle:
-        #2f3732;
+        #2f3732; */
+    
+    --landing-overlay:
+        rgba(0, 0, 0, 0.58);
+
+    --landing-text:
+        #ffffff;
+
+    --landing-subtitle:
+        #eeeeee;
+
 
 
     /* Resource Page */
@@ -127,6 +136,7 @@ html[data-theme="light"] {
     --resource-card: #e2e9dc;
     --resources-outer-box: #000000;
     --resource-icon-color: #005035;
+    --resource-card-hover: rgba(0, 0, 0, 0.3);
 
 }
 

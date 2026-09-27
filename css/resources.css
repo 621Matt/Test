@@ -140,6 +140,13 @@ html {
     text-align: left;
     min-width: 0;
     box-sizing: border-box;
+
+    transition: transform .3s ease;
+}
+
+.resource:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 20px var(--resource-card-hover);
 }
 
 /* .resource:hover { */

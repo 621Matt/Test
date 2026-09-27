@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Niner Atlas - Events</title>
+    <title>Niner Atlas - Profile</title>
 
     <!-- Load saved theme before page renders -->
     <script>
@@ -30,8 +30,8 @@
     <!-- Global Theme -->
     <link rel="stylesheet" href="css/themes.css">
 
-    <!-- Landing Page Styles -->
-    <link rel="stylesheet" href="css/events.css">
+    <!-- Profile Styles -->
+    <link rel="stylesheet" href="css/profile.css">
 
     <!-- Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,10 +49,14 @@
     <t-header></t-header>
 
     <main>
-        <div class="profile-card">
-            <p id="username">-</p>
-            <p id="email">-</p>
-            <p id="id">-</p>
+        <div class="profile-box">
+            <div class="profile-card">
+                <h2>Profile Page</h2>
+                <p>USERNAME</p>
+                <p class="profile-username" id="username">-</p>
+                <p>EMAIL</p>
+                <p class="profile-email" id="email">-</p>
+            </div>
         </div>
     </main>
 
@@ -66,15 +70,15 @@
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const token = localStorage.getItem('authToken');
-            
 
-            if(!token) {
-                window.location=href = 'login.html';
+
+            if (!token) {
+                window.location = href = 'login.html';
                 return;
             }
 
-           try {
-                const response = await fetch(`http://localhost:8000/profile/${username}`, {method: 'GET', headers: {'Authorization' : `Bearer ${token}`}});
+            try {
+                const response = await fetch(`http://localhost:8000/profile/${username}`, { method: 'GET', headers: { 'Authorization': `Bearer ${token}` } });
 
                 if (!response.ok) {
                     localStorage.removeItem('authToken');
@@ -86,11 +90,10 @@
 
                 document.getElementById('username').textContent = user.username;
                 document.getElementById('email').textContent = user.email;
-                document.getElementById('id').textContent = user.id;
 
-           } catch (error) {
+            } catch (error) {
                 console.log('oh shit');
-           } 
+            }
         })
     </script>
 

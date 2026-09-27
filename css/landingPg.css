@@ -79,7 +79,8 @@ body {
 }
 
 .title-highlight {
-    color: var(--niner-light-green);
+    /* color: var(--niner-light-green); */
+    color: #78be20;
 }
 
 
@@ -111,7 +112,8 @@ body {
 
     padding: 13px 38px;
 
-    border: 1px solid var(--niner-light-green);
+    /* border: 1px solid var(--niner-light-green); */
+    border: 1px solid #78be20;
     border-radius: 30px;
 
     background: transparent;
