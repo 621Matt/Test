@@ -2,12 +2,13 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 import os
+from datetime import datetime
 from typing import Annotated
 from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException
 
 import sql.models
-from sql.validation import AccountValidation
+from sql.validation import AccountValidation, CalendarObjectValidation
 
 from sql.security import hash_password, verify_password
 from auth import create_token, validate_token
@@ -101,3 +102,36 @@ def GetProfile(username, db, payload):
         "username": user.username,
         "email": user.email
     }
+
+def CreateCalendarObject(owner_id: int, item: CalendarObjectValidation, db: Session):
+    # confirm the owner exists before attaching a row to them
+    owner = db.get(sql.models.Accounts, owner_id)
+    if owner is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    new_object = sql.models.Calendar_Object(
+        name=item.name,
+        time=item.time,
+        place=item.place,
+        info=item.info,
+        type=item.type,
+        owner_id=owner_id
+    )
+
+    db.add(new_object)
+    db.commit()
+    db.refresh(new_object)
+    return new_object
+
+def GetCalendarObjectById(object_id: int, db: Session):
+    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.id == object_id)
+    result = db.execute(query)
+    calendar_object = result.scalar_one_or_none()
+    if calendar_object is None:
+        raise HTTPException(status_code=404, detail="Calendar object not found")
+    return calendar_object
+
+def GetCalendarObjectsByUser(owner_id: int, db: Session):
+    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id)
+    result = db.execute(query)
+    return result.scalars().all()

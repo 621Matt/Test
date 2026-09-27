@@ -7,8 +7,8 @@ from sqlalchemy import select
 # imports from py files
 import sql.models
 from sql.database import engine, get_db, Base, db_dependency
-from sql.validation import AccountValidation, LoginRequest
-from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile
+from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
+from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser
 from auth import validate_token
 
 
@@ -58,3 +58,35 @@ async def GetProfileHandler(db: db_dependency, payload: dict = Depends(validate_
 @app.post('/login', status_code=status.HTTP_200_OK)
 async def LoginCredentialsHandler(credentials: LoginRequest, db: db_dependency):
     return LoginCredentials(credentials.username, credentials.password, db)
+
+@app.post('/calendar', status_code=status.HTTP_201_CREATED)
+async def CreateCalendarObjectHandler(
+    item: CalendarObjectValidation,
+    db: db_dependency,
+    payload: dict = Depends(validate_token)
+):
+    owner = FindUser(payload.get('sub'), db)
+    return CreateCalendarObject(owner.id, item, db)
+
+@app.get('/calendar/{user.id}', status_code=status.HTTP_200_OK)
+async def GetCalendarObjectByIdHandler(
+    object_id: int,
+    db: db_dependency,
+    payload: dict = Depends(validate_token)
+):
+    owner = FindUser(payload.get('sub'), db)
+
+    object_id = owner.id
+    calendar_object = GetCalendarObjectById(object_id, db)
+    
+    if calendar_object.owner_id != owner.id:
+        raise HTTPException(status_code=403, detail="Access denied!")
+    return calendar_object
+
+@app.get('/calendar', status_code=status.HTTP_200_OK)
+async def GetMyCalendarObjectsHandler(
+    db: db_dependency,
+    payload: dict = Depends(validate_token)
+):
+    owner = FindUser(payload.get('sub'), db)
+    return GetCalendarObjectsByUser(owner.id, db)
