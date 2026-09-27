@@ -63,10 +63,12 @@
 
     <!-- Shared Header Component -->
     <script src="js/t-header.js"></script>
+    <script src="js/api.js"></script>
 
 
     <!-- Work in progress, needs to be moved in js folder-->
     <!-- shows page if user is logged in / token matches -->
+     <!-- fetch needs to use api base url -->
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const token = localStorage.getItem('authToken');
@@ -78,7 +80,7 @@
             }
 
             try {
-                const response = await fetch(`http://localhost:8000/profile/${username}`, { method: 'GET', headers: { 'Authorization': `Bearer ${token}` } });
+                const response = await fetch(`${API_BASE_URL}/profile/${username}`, { method: 'GET', headers: getAuthHeaders() });
 
                 if (!response.ok) {
                     localStorage.removeItem('authToken');
