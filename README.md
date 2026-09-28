@@ -27,10 +27,8 @@ It is a student calendar that can curate schedules and pull live information abo
 - JavaScript
 
 ### Backend
-- MySQL
-- MySQL Workbench
-- Java (FastAPI)
-
+- SQL-Lite3
+- Python (FastAPI)
 
 ---
 # Team Members
