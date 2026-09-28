@@ -12,6 +12,7 @@ function getAuthHeaders() {
     };
 }
 
+
 const API = {
     async fetchEvents() {
         const response = await fetch(`${API_BASE_URL}/calendar`, {

@@ -10,6 +10,8 @@ from sql.database import engine, get_db, Base, db_dependency
 from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser
 from auth import validate_token
+# from backend.eventscrapper import fetch_all_events
+from eventscrapper import fetch_all_events
 
 
 app = FastAPI()
@@ -60,20 +62,12 @@ async def LoginCredentialsHandler(credentials: LoginRequest, db: db_dependency):
     return LoginCredentials(credentials.username, credentials.password, db)
 
 @app.post('/calendar', status_code=status.HTTP_201_CREATED)
-async def CreateCalendarObjectHandler(
-    item: CalendarObjectValidation,
-    db: db_dependency,
-    payload: dict = Depends(validate_token)
-):
+async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dependency,payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     return CreateCalendarObject(owner.id, item, db)
 
 @app.get('/calendar/{user.id}', status_code=status.HTTP_200_OK)
-async def GetCalendarObjectByIdHandler(
-    object_id: int,
-    db: db_dependency,
-    payload: dict = Depends(validate_token)
-):
+async def GetCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
 
     object_id = owner.id
@@ -84,9 +78,11 @@ async def GetCalendarObjectByIdHandler(
     return calendar_object
 
 @app.get('/calendar', status_code=status.HTTP_200_OK)
-async def GetMyCalendarObjectsHandler(
-    db: db_dependency,
-    payload: dict = Depends(validate_token)
-):
+async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     return GetCalendarObjectsByUser(owner.id, db)
+
+@app.get('/api/events', status_code=status.HTTP_200_OK)
+async def GetEvents():
+    events = fetch_all_events()
+    return {"events" : events}

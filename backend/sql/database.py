@@ -12,6 +12,7 @@ from sql.validation import AccountValidation, CalendarObjectValidation
 
 from sql.security import hash_password, verify_password
 from auth import create_token, validate_token
+from eventscrapper import fetch_all_events
 
 DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')
 DATABASE_URL = f"sqlite:///{os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')}"
