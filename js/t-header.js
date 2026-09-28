@@ -311,6 +311,117 @@ class THeader extends HTMLElement {
 
 
                 /* =====================================================
+                   PROFILE
+                   ===================================================== */
+
+                .t-header__profile {
+
+                    width:
+                        38px;
+
+                    height:
+                        38px;
+
+                    display:
+                        inline-flex;
+
+                    align-items:
+                        center;
+
+                    justify-content:
+                        center;
+
+                    flex:
+                        0 0 38px;
+
+                    padding:
+                        0;
+
+                    border:
+                        1px solid var(--border);
+
+                    border-radius:
+                        9px;
+
+                    background:
+                        transparent;
+
+                    color:
+                        var(--text-primary);
+
+                    text-decoration:
+                        none;
+
+                    transition:
+                        background 0.15s ease,
+                        border-color 0.15s ease,
+                        color 0.15s ease,
+                        transform 0.15s ease;
+
+                }
+
+
+                .t-header__profile svg {
+
+                    width:
+                        21px;
+
+                    height:
+                        21px;
+
+                    display:
+                        block;
+
+                }
+
+
+                .t-header__profile:hover {
+
+                    background:
+                        var(--calendar-hover);
+
+                    border-color:
+                        var(--text-muted);
+
+                    color:
+                        var(--text-primary);
+
+                }
+
+
+                .t-header__profile.active {
+
+                    border-color:
+                        var(--niner-green);
+
+                    color:
+                        var(--niner-light-green);
+
+                }
+
+
+                .t-header__profile:active {
+
+                    transform:
+                        scale(0.95);
+
+                }
+
+
+                .theme-toggle:focus-visible,
+                .t-header__profile:focus-visible,
+                .t-header__auth:focus-visible {
+
+                    outline:
+                        2px solid var(--niner-light-green);
+
+                    outline-offset:
+                        2px;
+
+                }
+
+
+                /* =====================================================
                    SIGN IN / JOIN NOW
 
                    Both are intentionally transparent.
@@ -608,8 +719,21 @@ class THeader extends HTMLElement {
 
                 <a
                     href="profile.html"
-                    class="${isActive("profile.html")}">
-                    Profile
+                    class="t-header__profile ${isActive("profile.html")}"
+                    aria-label="View profile"
+                    title="Profile">
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        focusable="false"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="7.5" r="3.5"></circle>
+                        <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20z"></path>
+                    </svg>
                 </a>
 
                 <button id="logout-button">Logout</button>
