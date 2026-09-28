@@ -24,7 +24,7 @@ It is a student calendar that can curate schedules and pull live information abo
 ### Frontend
 - HTML
 - CSS
-- 
+- JavaScript
 
 ### Backend
 - MySQL
@@ -53,7 +53,7 @@ Angel Villar Nolasco - Backend
 
 Christian Bego - Backend
 
-Eric Carter-Barkman - FrontEnd
+Eric Carter-Barkman - Frontend / Backend
 
 ---
 
