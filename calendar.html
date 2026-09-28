@@ -26,7 +26,9 @@
     </script>
 
     <!-- importing the calendar via CDN-->
+    <!-- temp hosting via cdn / self host in project later to prevent browser tracking errors -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    <!-- <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/main.min.css" rel="stylesheet"> -->
 
     <!-- Global theme -->
     <link rel="stylesheet" href="css/themes.css">
@@ -46,10 +48,46 @@
 
     <t-header></t-header>
 
-
     <main class="calendar-page">
         <div class="calendar-container">
             <div id="calendar"></div>
+            <dialog id="myModal">
+                <div class="modal-content">
+                    <h2>Create Event</h2>
+
+                    <form id="eventForm">
+                        <label for="eventTitle">Title: </label>
+                        <input type="text" id="eventTitle" name="name" maxlength="50" required />
+
+                        <label for="eventDate">Date: </label>
+                        <input type="datetime-local" id="eventDate" name="time" required />
+
+                        <label for="eventDesc">Description: </label>
+                        <textarea id="eventDesc" name="info" maxlength="255"></textarea>
+
+                        <label for="eventLocation">Location: </label>
+                        <input type="text" id="eventLocation" name="place" maxlength="50" required />
+
+                        <label for="eventType">Type: </label>
+                        <select id="eventType" name="type" required>
+                            <option value="event">Event</option>
+                            <option value="course">Course</option>
+                            <option value="assignment">Assignment</option>
+                        </select>
+
+                        <div class="form-options">
+                            <button type="submit">Save Event</button>
+                            <button type="button" id="cancelForm">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
+
+            <dialog id="eventModal">
+                
+            </dialog>
+                
+            </div>
         </div>
 
     </main>

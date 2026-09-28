@@ -471,6 +471,67 @@ body {
   background: var(--scroll-thumb-hover);
 }
 
+
+
+/* Starter css cuz it looked like shi */
+dialog#myModal {
+  border: none;
+  border-radius: 8px;
+  padding: 20px;
+  width: 90%;
+  max-width: 360px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  position: absolute;
+}
+
+dialog#myModal::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+#eventForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#eventForm label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555;
+  margin-top: 4px;
+}
+
+#eventForm input,
+#eventForm select,
+#eventForm textarea {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.form-actions button {
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.form-actions button[type="submit"] {
+  background: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -530,3 +591,5 @@ body {
     padding: 14px 20px;
   }
 }
+
+

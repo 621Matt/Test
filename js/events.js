@@ -1,3 +1,6 @@
+// TODO: 1. filter events to remove events that are just reminders like "Spring 2027 Schedule of Classes available on the web -- UNC Academic Calendar"
+//       2. allow users to filter events based on experience (virtual, in-person), event type (info session, lecture & presentation, etc), and maybe more...
+
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 async function loadEvents() {
@@ -21,7 +24,7 @@ async function loadEvents() {
     data.events.forEach(item => {
         const event = item.event;
         const eventDiv = document.createElement("div");
-    // TODO: Pull event description from targeted url
+    
         eventDiv.innerHTML = `
             <h2>${event.title}</h2>
             <p>Date: ${event.first_date}</p>

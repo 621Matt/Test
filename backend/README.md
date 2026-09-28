@@ -7,9 +7,10 @@
 * Pydantic
 * PyMySQL
 * PyJWT
+* Requests
 
 ```
-pip install fastapi uvicorn sqlalchemy pydantic pymysql PyJWT
+pip install fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests
 ```
 
 # VSCode Steps
