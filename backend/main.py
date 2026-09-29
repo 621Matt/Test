@@ -8,7 +8,7 @@ from sqlalchemy import select
 import sql.models
 from sql.database import engine, get_db, Base, db_dependency
 from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
-from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser
+from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from auth import validate_token
 # from backend.eventscrapper import fetch_all_events
 from eventscrapper import fetch_all_events
@@ -34,23 +34,10 @@ app.add_middleware(
 @app.post('/create_account', status_code=status.HTTP_201_CREATED)
 async def CreateAccountHandler(user: AccountValidation, db: db_dependency):
     return CreateAccount(user, db)
-    # new_user = sql.models.Accounts(**user.model_dump())
-    # db.add(new_user)
-    # db.commit()
-    # db.refresh(new_user)
-    # return {
-    #     'message' : 'User was created successfully'
-    # }
 
 @app.get('/users/{username}', status_code=status.HTTP_200_OK)
 async def FindUserHandler(username: str, db: db_dependency):
     return FindUser(username, db)
-    # query = select(sql.models.Accounts).where(sql.models.Accounts.username == username)
-    # result = db.execute(query)
-    # user = result.scalar_one_or_none()
-    # if user is None:
-    #     raise HTTPException(status_code=404, detail="User not found")
-    # return {user.username, user.email}
 
 @app.get('/profile/{username}', status_code=status.HTTP_200_OK)
 async def GetProfileHandler(db: db_dependency, payload: dict = Depends(validate_token)):
@@ -66,6 +53,7 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
     owner = FindUser(payload.get('sub'), db)
     return CreateCalendarObject(owner.id, item, db)
 
+# Improve logic of this one
 @app.get('/calendar/{user.id}', status_code=status.HTTP_200_OK)
 async def GetCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
@@ -86,3 +74,13 @@ async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends
 async def GetEvents():
     events = fetch_all_events()
     return {"events" : events}
+
+@app.put('/calendar/{object_id}', status_code=status.HTTP_200_OK)
+async def updateCalendarObjectByIdHandler(object_id: int, item: CalendarObjectValidation, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    return updateCalendarObjectById(owner.id, object_id, item, db)
+
+@app.delete('/calendar/{object_id}', status_code=status.HTTP_204_NO_CONTENT)
+async def deleteCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    return deleteCalendarObjectById(owner.id, object_id, db)

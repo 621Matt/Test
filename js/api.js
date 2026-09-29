@@ -24,7 +24,7 @@ const API = {
   async fetchEvents() {
     const response = await fetch(`${API_BASE_URL}/calendar`, {
       method: "GET",
-      headers: getAuthHeaders(),
+      headers: getAuthHeaders()
     });
 
     //make bette error handling
@@ -68,4 +68,49 @@ const API = {
 
     return await response.json();
   },
+
+  async updateEvent(eventId, updatedData) {
+    const response = await fetch(`${API_BASE_URL}/calendar/${eventId}`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(updatedData)
+    });
+
+    if(!response.ok){
+      throw new Error(
+        `Failed to update calendar event: ${response.statusText}`
+      );
+    }
+
+    const item = await response.json();
+
+    const formattedUpdatedEvent = {
+      id: item.id,
+      title: item.name,
+      start: item.time,
+      extendedProps: {
+        place: item.place,
+        info: item.info,
+        type: item.type,
+      },
+    };
+
+    return formattedUpdatedEvent;
+  },
+
+  async deleteEvent(eventId) {
+    const response = await fetch(`${API_BASE_URL}/calendar/${eventId}`, {
+      method: "DELETE",
+      headers: getAuthHeaders()
+    });
+
+    if(!response.ok) {
+      throw new Error(
+        `Failed to delete calendar event: ${response.statusText}`
+      );
+    }
+
+    return await response.json();
+  }
+
 };

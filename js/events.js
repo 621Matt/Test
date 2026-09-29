@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://127.0.0.1:8000";
+// const API_BASE_URL = "http://127.0.0.1:8000";
 const HIDDEN_EVENTS_STORAGE_KEY = "niner-atlas-hidden-events";
 
 let loadedEvents = [];
@@ -8,6 +8,19 @@ function getEventTypes(event) {
     return Array.isArray(eventTypes)
         ? eventTypes.map((type) => type.name).filter(Boolean)
         : [];
+}
+
+function getEventTime(event) {
+    const startTime = event.start 
+        || event.event_instances?.[0]?.event_instance?.start 
+        || event.first_date;
+    
+    const date = startTime.slice(0, 16);
+    // if (!startTime) return null;
+    // const date = new Date(startTime);
+    // const finalDate = date ? date.toISOString().slice(0, 16) : ""
+    // return finalDate
+    return date
 }
 
 function getExperienceLabel(experience) {
@@ -147,6 +160,7 @@ function createEventCard(event, onHide) {
     const actions = document.createElement("div");
     const link = document.createElement("a");
     const hideButton = document.createElement("button");
+    const addToCalendar = document.createElement("button");
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const description = document.createElement("p");
@@ -160,6 +174,7 @@ function createEventCard(event, onHide) {
     actions.className = "event-card__actions";
     link.className = "event-card__link";
     hideButton.className = "event-card__hide";
+    addToCalendar.className = "event-card__add";
     details.className = "event-card__details";
     summary.className = "event-card__summary";
     description.className = "event-card__description";
@@ -179,6 +194,27 @@ function createEventCard(event, onHide) {
     link.rel = "noopener noreferrer";
     link.setAttribute("aria-label", `View ${title.textContent} event details (opens in a new tab)`);
 
+    //Date Fetch
+    addToCalendar.dataset.startTime = getEventTime(event);
+
+    addToCalendar.type = "button";
+    addToCalendar.textContent = "Add Event to Calendar";
+    addToCalendar.addEventListener("click", (e) => {
+    //    const placeholderDate = Temporal.Now.plainDateTimeISO().toString(); 
+       const dateValue = e.currentTarget.dataset.startTime;
+    //    console.log(dateValue)
+
+       const event = {
+            name: title.textContent,
+            time: dateValue,
+            place: location.textContent,
+            info: description.textContent || "No description",
+            type: 'Event',
+        };
+        API.createEvent(event);
+        // alert("Event Added to Your Calendar")
+    });
+
     hideButton.type = "button";
     hideButton.textContent = "Hide";
     hideButton.setAttribute("aria-label", `Hide ${title.textContent}`);
@@ -196,7 +232,7 @@ function createEventCard(event, onHide) {
 
     body.append(title, meta);
     location.append(createLocationIcon(), locationText);
-    actions.append(link, hideButton);
+    actions.append(addToCalendar, link, hideButton);
     details.append(summary, description);
     card.append(date, body, location, actions, details);
 
@@ -266,6 +302,7 @@ async function loadEvents() {
             .map((item) => item.event || {})
             .filter((event) => Object.keys(event).length > 0)
             .filter((event) => !isReminderOnlyEvent(event));
+        
         populateFilters(loadedEvents);
         renderEvents();
     } catch (error) {

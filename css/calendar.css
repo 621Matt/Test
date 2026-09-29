@@ -474,6 +474,7 @@ body {
 
 
 /* Starter css cuz it looked like shi */
+/* Event Creation Modal */
 dialog#myModal {
   border: none;
   border-radius: 8px;
@@ -482,11 +483,12 @@ dialog#myModal {
   max-width: 360px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 
-  position: absolute;
+  margin: 1.75rem auto;
 }
 
 dialog#myModal::backdrop {
   background: rgba(0, 0, 0, 0.4);
+  
 }
 
 #eventForm {
@@ -531,6 +533,10 @@ dialog#myModal::backdrop {
   color: #fff;
   border-color: #007bff;
 }
+
+/* Event Modal */
+
+
 
 /* =========================================================
    RESPONSIVE

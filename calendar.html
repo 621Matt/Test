@@ -53,23 +53,23 @@
             <div id="calendar"></div>
             <dialog id="myModal">
                 <div class="modal-content">
-                    <h2>Create Event</h2>
+                    <h2 id="formTitle">Create Event</h2>
 
                     <form id="eventForm">
-                        <label for="eventTitle">Title: </label>
-                        <input type="text" id="eventTitle" name="name" maxlength="50" required />
+                        <label for="name">Title: </label>
+                        <input type="text" id="name" name="name" maxlength="50" required />
 
-                        <label for="eventDate">Date: </label>
-                        <input type="datetime-local" id="eventDate" name="time" required />
+                        <label for="time">Date: </label>
+                        <input type="datetime-local" id="time" name="time" required />
 
-                        <label for="eventDesc">Description: </label>
-                        <textarea id="eventDesc" name="info" maxlength="255"></textarea>
+                        <label for="info">Description: </label>
+                        <textarea id="info" name="info" maxlength="255"></textarea>
 
-                        <label for="eventLocation">Location: </label>
-                        <input type="text" id="eventLocation" name="place" maxlength="50" required />
+                        <label for="place">Location: </label>
+                        <input type="text" id="place" name="place" maxlength="50" required />
 
-                        <label for="eventType">Type: </label>
-                        <select id="eventType" name="type" required>
+                        <label for="type">Type: </label>
+                        <select id="type" name="type" required>
                             <option value="event">Event</option>
                             <option value="course">Course</option>
                             <option value="assignment">Assignment</option>
@@ -84,7 +84,17 @@
             </dialog>
 
             <dialog id="eventModal">
-                
+                <div class="event-content">
+                    <button type="button" id="closeWindow">X</button>
+                    <h3 class="event-title" id="eventTitle"></h3>
+                    <p class="event-start" id="eventStart"></p>
+                    <p class="event-place" id="eventPlace"></p>
+                    <p class="event-info" id="eventInfo"></p>
+                    <p class="event-type" id="eventType"></p>
+
+                    <button type="button" id="deleteEvent">Delete Event</button>
+                    <button type="button" id="editEvent">Edit Event</button>
+                </div>
             </dialog>
                 
             </div>

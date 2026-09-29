@@ -91,4 +91,8 @@ def fetch_all_events():
         start_date = event.get("first_date")
         location = event.get("location_name")
         description = event.get("description_text")
+
+        instances = event.get("event_instances", [])
+        start_time =  instances[0]["event_instance"]["start"] if instances else None
+        end_time = instances[0]["event_instance"]["end"] if instances else None
     return all_events

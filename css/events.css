@@ -216,14 +216,21 @@ body {
     color: var(--text-muted);
 }
 
-.event-card__actions {
+/* .event-card__actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
-}
+} */
+ .event-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+ }
 
 .event-card__link,
+.event-card__add,
 .event-card__hide {
     min-height: 36px;
     display: inline-flex;
@@ -261,8 +268,21 @@ body {
     color: var(--text-primary);
 }
 
+.event-card__add {
+    border: 1px solid var(--niner-green);
+    background: var(--niner-green);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.event-card__add:hover {
+    border-color: var(--niner-green-hover);
+    background: var(--niner-green-hover);
+}
+
 .event-card__link:focus-visible,
 .event-card__hide:focus-visible,
+.event-card__add:focus-visible,
 .event-card__summary:focus-visible,
 .events-filter select:focus-visible,
 .events-filters__clear:focus-visible,

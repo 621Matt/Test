@@ -1,49 +1,39 @@
 class THeader extends HTMLElement {
-    
-    connectedCallback() {
+  connectedCallback() {
+    const currentPage =
+      window.location.pathname.split("/").pop() || "index.html";
 
-        const currentPage =
-            window.location.pathname
-                .split("/")
-                .pop() || "index.html";
+    const isActive = (page) => {
+      if (page === "more-resources.html") {
+        return currentPage.includes("resources.html") ||
+          currentPage.includes("more-resources.html")
+          ? "active"
+          : "";
+      }
 
+      return currentPage.includes(page) ? "active" : "";
+    };
 
-        const isActive = (page) => {
-            if (page === 'more-resources.html') {
-                return (currentPage.includes('resources.html') || currentPage.includes('more-resources.html'))
-                    ? 'active'
-                    : '';
-            }
+    /*
+     * Authentication pages use a simplified header.
+     * No Home / Calendar / Events / Resources navigation.
+     */
 
-            return currentPage.includes(page) ? 'active' : '';
-        };
+    const isAuthPage =
+      currentPage === "index.html" ||
+      currentPage === "login.html" ||
+      currentPage === "signup.html";
 
-
-        /*
-         * Authentication pages use a simplified header.
-         * No Home / Calendar / Events / Resources navigation.
-         */
-
-        const isAuthPage =
-            currentPage === "index.html" ||
-            currentPage === "login.html" ||
-            currentPage === "signup.html";
-
-
-        /* =====================================================
+    /* =====================================================
            HEADER STYLES
            ===================================================== */
 
-        if (!document.getElementById("t-header-styles")) {
+    if (!document.getElementById("t-header-styles")) {
+      const style = document.createElement("style");
 
-            const style =
-                document.createElement("style");
+      style.id = "t-header-styles";
 
-            style.id =
-                "t-header-styles";
-
-
-            style.textContent = `
+      style.textContent = `
 
                 /* =====================================================
                    HEADER
@@ -149,7 +139,7 @@ class THeader extends HTMLElement {
                     color:
                         var(--niner-light-green);
 
-                }
+                }   
 
 
                 /* =====================================================
@@ -621,17 +611,14 @@ class THeader extends HTMLElement {
 
             `;
 
+      document.head.appendChild(style);
+    }
 
-            document.head.appendChild(style);
-
-        }
-
-
-        /* =====================================================
+    /* =====================================================
            NORMAL NAVIGATION
            ===================================================== */
 
-        const navigation = `
+    const navigation = `
 
             <nav class="t-header__nav">
 
@@ -659,20 +646,17 @@ class THeader extends HTMLElement {
 
         `;
 
-
-        /* =====================================================
+    /* =====================================================
            AUTH BUTTONS
 
            Don't show "Sign In" when already on login.html.
            Don't show "Join Now" when already on signup.html.
            ===================================================== */
 
-        let authButtons = "";
+    let authButtons = "";
 
-
-        if (currentPage === "login.html") {
-
-            authButtons = `
+    if (currentPage === "login.html") {
+      authButtons = `
 
                 <a
                     href="signup.html"
@@ -681,13 +665,8 @@ class THeader extends HTMLElement {
                 </a>
 
             `;
-
-        }
-
-
-        else if (currentPage === "signup.html") {
-
-            authButtons = `
+    } else if (currentPage === "signup.html") {
+      authButtons = `
 
                 <a
                     href="login.html"
@@ -696,12 +675,8 @@ class THeader extends HTMLElement {
                 </a>
 
             `;
-
-        }
-
-        else if (currentPage === "index.html") {
-              
-            authButtons = `
+    } else if (currentPage === "index.html") {
+      authButtons = `
                 <a
                     href="login.html"
                     class="t-header__auth">
@@ -709,13 +684,8 @@ class THeader extends HTMLElement {
                 </a>
 
             `;
-        }
-
-        // Add logout functionality
-
-        else {
-
-            authButtons = `
+    } else {
+      authButtons = `
 
                 <a
                     href="profile.html"
@@ -736,17 +706,15 @@ class THeader extends HTMLElement {
                     </svg>
                 </a>
 
-                <button id="logout-button">Logout</button>
+                <button class="t-header__auth" id="logout-button">Logout</button>
             `;
+    }
 
-        }
-
-
-        /* =====================================================
+    /* =====================================================
            HEADER HTML
            ===================================================== */
 
-        this.innerHTML = `
+    this.innerHTML = `
 
             <header class="t-header">
 
@@ -805,104 +773,52 @@ class THeader extends HTMLElement {
 
         `;
 
-const logoutButton = this.querySelector("#logout-button");
-if (logoutButton) {
-    logoutButton.addEventListener("click", () => {
+    const logoutButton = this.querySelector("#logout-button");
+    if (logoutButton) {
+      logoutButton.addEventListener("click", () => {
         localStorage.removeItem("authToken");
         window.location.href = "index.html";
-    });
-}
+      });
+    }
 
-        /* =====================================================
+    /* =====================================================
            THEME TOGGLE
            ===================================================== */
 
-        const themeButton =
-            this.querySelector("#theme-toggle");
+    const themeButton = this.querySelector("#theme-toggle");
 
+    const updateThemeButton = () => {
+      const theme = document.documentElement.getAttribute("data-theme");
 
-        const updateThemeButton = () => {
+      if (theme === "dark") {
+        themeButton.textContent = "☀";
 
-            const theme =
-                document.documentElement
-                    .getAttribute("data-theme");
+        themeButton.title = "Switch to light mode";
 
+        themeButton.setAttribute("aria-label", "Switch to light mode");
+      } else {
+        themeButton.textContent = "☾";
 
-            if (theme === "dark") {
+        themeButton.title = "Switch to dark mode";
 
-                themeButton.textContent =
-                    "☀";
+        themeButton.setAttribute("aria-label", "Switch to dark mode");
+      }
+    };
 
-                themeButton.title =
-                    "Switch to light mode";
+    updateThemeButton();
 
-                themeButton.setAttribute(
-                    "aria-label",
-                    "Switch to light mode"
-                );
+    themeButton.addEventListener("click", () => {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
 
-            }
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
 
-            else {
+      document.documentElement.setAttribute("data-theme", newTheme);
 
-                themeButton.textContent =
-                    "☾";
+      localStorage.setItem("niner-atlas-theme", newTheme);
 
-                themeButton.title =
-                    "Switch to dark mode";
-
-                themeButton.setAttribute(
-                    "aria-label",
-                    "Switch to dark mode"
-                );
-
-            }
-
-        };
-
-
-        updateThemeButton();
-
-
-        themeButton.addEventListener(
-            "click",
-            () => {
-
-                const currentTheme =
-                    document.documentElement
-                        .getAttribute("data-theme");
-
-
-                const newTheme =
-                    currentTheme === "dark"
-                        ? "light"
-                        : "dark";
-
-
-                document.documentElement
-                    .setAttribute(
-                        "data-theme",
-                        newTheme
-                    );
-
-
-                localStorage.setItem(
-                    "niner-atlas-theme",
-                    newTheme
-                );
-
-
-                updateThemeButton();
-
-            }
-        );
-
-    }
-
+      updateThemeButton();
+    });
+  }
 }
 
-
-customElements.define(
-    "t-header",
-    THeader
-);
+customElements.define("t-header", THeader);
