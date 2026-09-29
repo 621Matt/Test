@@ -84,9 +84,6 @@ async def GetCalendarObjectByIdHandler(
         raise HTTPException(status_code=403, detail="Access denied!")
     return calendar_object
 
-    owner = FindUser(payload.get('sub'), db)
-    return GetCalendarObjectsByUser(owner.id, db)
-
 @app.get('/api/events', status_code=status.HTTP_200_OK)
 async def GetEvents():
     events = fetch_all_events()
