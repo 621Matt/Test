@@ -1,9 +1,9 @@
 // Work in progress for auto logout if token expires
 
 
-if (!localStorage.getItem('authToken')){
-    window.location.href = 'login.html';
-}
+// if (!localStorage.getItem('authToken')){
+//     window.location.href = 'login.html';
+// }
 
 // function getAuthHeaders() {
 //   const token = localStorage.getItem("authToken");

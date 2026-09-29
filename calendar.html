@@ -70,34 +70,36 @@
 
                         <label for="type">Type: </label>
                         <select id="type" name="type" required>
-                            <option value="event">Event</option>
-                            <option value="course">Course</option>
-                            <option value="assignment">Assignment</option>
+                            <option value="Event">Event</option>
+                            <option value="Course">Course</option>
+                            <option value="Assignment">Assignment</option>
                         </select>
 
                         <div class="form-options">
-                            <button type="submit">Save Event</button>
-                            <button type="button" id="cancelForm">Cancel</button>
+                            <button type="submit" id="submit" class="submitBtn">Save Event</button>
+                            <button type="button" id="cancelForm" class="cancelBtn">Cancel</button>
                         </div>
                     </form>
                 </div>
             </dialog>
 
+            <!-- add classes for better uniform styling -->
             <dialog id="eventModal">
                 <div class="event-content">
                     <button type="button" id="closeWindow">X</button>
+                    <div id="spacer"></div>
                     <h3 class="event-title" id="eventTitle"></h3>
                     <p class="event-start" id="eventStart"></p>
                     <p class="event-place" id="eventPlace"></p>
                     <p class="event-info" id="eventInfo"></p>
                     <p class="event-type" id="eventType"></p>
-
-                    <button type="button" id="deleteEvent">Delete Event</button>
                     <button type="button" id="editEvent">Edit Event</button>
+                    <button type="button" id="deleteEvent">Delete Event</button>
+
                 </div>
             </dialog>
-                
-            </div>
+
+        </div>
         </div>
 
     </main>

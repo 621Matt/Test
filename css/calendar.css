@@ -1,3 +1,9 @@
+/* 
+  TODO:
+    -styling changes especially on create event form
+    -this is temp styling for demo
+*/
+
 /* =========================================================
    RESET
    ========================================================= */
@@ -13,7 +19,6 @@
 html,
 body {
   min-height: 100%;
-
   font-family: "Poppins", sans-serif;
 }
 
@@ -471,9 +476,7 @@ body {
   background: var(--scroll-thumb-hover);
 }
 
-
-
-/* Starter css cuz it looked like shi */
+/* lil Starter css cuz i got tired of looking at it*/
 /* Event Creation Modal */
 dialog#myModal {
   border: none;
@@ -482,13 +485,13 @@ dialog#myModal {
   width: 90%;
   max-width: 360px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: var(--background);
 
   margin: 1.75rem auto;
 }
 
 dialog#myModal::backdrop {
-  background: rgba(0, 0, 0, 0.4);
-  
+  background: rgba(0, 0, 0, 0.7);
 }
 
 #eventForm {
@@ -497,10 +500,14 @@ dialog#myModal::backdrop {
   gap: 10px;
 }
 
+#formTitle {
+  text-align: center;
+}
+
 #eventForm label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #555;
+  color: var(--text-primary);
   margin-top: 4px;
 }
 
@@ -508,35 +515,210 @@ dialog#myModal::backdrop {
 #eventForm select,
 #eventForm textarea {
   padding: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--resources-outer-box);
   border-radius: 4px;
   font-size: 0.9rem;
 }
 
-.form-actions {
+.form-options {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 8px;
   margin-top: 12px;
 }
 
-.form-actions button {
-  padding: 6px 12px;
-  border: 1px solid #ccc;
+.submitBtn,
+.cancelBtn {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
   border-radius: 4px;
-  background: #fff;
   cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 8px;
 }
 
-.form-actions button[type="submit"] {
-  background: #007bff;
-  color: #fff;
-  border-color: #007bff;
+.submitBtn {
+  background-color: var(--niner-green);
+  border: 1px solid var(--niner-green);
+  color: white;
+  margin-right: 8px;
 }
 
-/* Event Modal */
+.cancelBtn {
+  background-color: #ffffff;
+  border: 1px solid #767676;
+  color: #000000;
+  margin-right: 8px;
+}
 
+.submitBtn:hover {
+  opacity: 0.7;
+}
 
+.cancelBtn:hover {
+  opacity: 0.7;
+}
+
+/* Event Information Modal */
+#eventModal {
+  /* border: 1px solid #d0d0d0; */
+  border: none;
+  border-radius: 8px;
+  background-color: #f4f5f4;
+  padding: 24px 28px;
+  width: 100%;
+  max-width: 380px;
+  /* box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); */
+  box-sizing: border-box;
+  background-color: var(--background);
+
+  margin: 1.75rem auto;
+}
+
+#eventModal::backdrop {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Modal Content Container */
+.event-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Close Button (X) */
+#closeWindow {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  /* color: #555555; */
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+#closeWindow:hover {
+  color: #000000;
+  background-color: #e2e4e2;
+}
+
+#spacer {
+  padding-top: 10px;
+}
+
+.event-title {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 16px 0;
+  color: var(--text-primary);
+}
+
+/* Labels and Content Output Fields */
+.event-start,
+.event-place,
+.event-info,
+.event-type {
+  margin: 0 0 14px 0;
+  font-size: 14px;
+  color: var(--text-primary);
+
+  /* background: red; */
+  border: 1px solid var(--resources-outer-box);
+  background: var(--input-field-color);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  min-height: 40px;
+  position: relative;
+}
+
+/* Field Labels Above Inputs */
+.event-start::before,
+.event-place::before,
+.event-info::before,
+.event-type::before {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  position: absolute;
+  top: -22px;
+  left: 0;
+}
+
+.event-start {
+  margin-top: 22px;
+}
+.event-place {
+  margin-top: 22px;
+}
+.event-info {
+  margin-top: 22px;
+  min-height: 70px;
+}
+.event-type {
+  margin-top: 22px;
+}
+
+.event-start::before {
+  content: "Date:";
+}
+.event-place::before {
+  content: "Location:";
+}
+.event-info::before {
+  content: "Description:";
+}
+.event-type::before {
+  content: "Type:";
+}
+
+#deleteEvent,
+#editEvent {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 10px;
+}
+
+#editEvent {
+  background-color: #004d34;
+  color: #ffffff;
+  border: none;
+}
+
+#editEvent:hover {
+  opacity: 0.7;
+}
+
+#deleteEvent {
+  background-color: #ffffff;
+  color: #111111;
+  border: 1px solid #666666;
+}
+
+#deleteEvent:hover {
+  background-color: #f45b69;
+  color: #ffffff;
+}
+/* 
+#submitBtn {
+  background-color: #ffffff;
+  border: 1px solid #767676;
+  color: #000000;
+  margin-right: 8px;
+} */
 
 /* =========================================================
    RESPONSIVE
@@ -597,5 +779,3 @@ dialog#myModal::backdrop {
     padding: 14px 20px;
   }
 }
-
-

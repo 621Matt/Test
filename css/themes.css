@@ -63,7 +63,10 @@ html[data-theme="dark"] {
     --resource-card: #141a21;
     --resources-outer-box: #ffffff;
     --resource-icon-color: #005035;
-    --resource-card-hover: rgba(0, 80, 53, .3)
+    --resource-card-hover: rgba(0, 80, 53, .3);
+
+    /* Calendar Page */
+    --input-field-color: rgb(59, 59, 59, 1);
 }
 
 
@@ -137,6 +140,9 @@ html[data-theme="light"] {
     --resources-outer-box: #000000;
     --resource-icon-color: #005035;
     --resource-card-hover: rgba(0, 0, 0, 0.3);
+
+    /* Calendar Page */
+    --input-field-color: #ffffff;
 
 }
 
