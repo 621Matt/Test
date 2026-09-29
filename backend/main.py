@@ -53,22 +53,23 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
     owner = FindUser(payload.get('sub'), db)
     return CreateCalendarObject(owner.id, item, db)
 
-# Improve logic of this one
-@app.get('/calendar/{user.id}', status_code=status.HTTP_200_OK)
-async def GetCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
+@app.get('/calendar', status_code=status.HTTP_200_OK)
+async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
+    return GetCalendarObjectsByUser(owner.id, db)
 
-    object_id = owner.id
+@app.get('/calendar/{object_id}', status_code=status.HTTP_200_OK)
+async def GetCalendarObjectByIdHandler(
+    object_id: int, 
+    db: db_dependency, 
+    payload: dict = Depends(validate_token)
+):
+    owner = FindUser(payload.get('sub'), db)
     calendar_object = GetCalendarObjectById(object_id, db)
     
     if calendar_object.owner_id != owner.id:
         raise HTTPException(status_code=403, detail="Access denied!")
     return calendar_object
-
-@app.get('/calendar', status_code=status.HTTP_200_OK)
-async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
-    owner = FindUser(payload.get('sub'), db)
-    return GetCalendarObjectsByUser(owner.id, db)
 
 @app.get('/api/events', status_code=status.HTTP_200_OK)
 async def GetEvents():
