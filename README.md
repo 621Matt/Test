@@ -1,6 +1,7 @@
 # G6-Sweet-Liberty-Niner-Atlas
 Calander App w/ smart features
 
+
 ## NOTE
 Frontend and backend work are being done in Parallel on the DEV Branch. Once the sprint is completed, it gets merged with MAIN.
  
@@ -17,7 +18,9 @@ It is a student calendar that can curate schedules and pull live information abo
 - Canvas RSS Feed
 - Resource Fetch
 - To Do List
-
+    - Smart Sorting
+    - importing orther calendars
+    - exporting calendar data
 ---
 
 ## Software Stack
