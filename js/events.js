@@ -4,23 +4,17 @@ const HIDDEN_EVENTS_STORAGE_KEY = "niner-atlas-hidden-events";
 let loadedEvents = [];
 
 function getEventTypes(event) {
-    const eventTypes = event.filters?.event_types;
-    return Array.isArray(eventTypes)
-        ? eventTypes.map((type) => type.name).filter(Boolean)
-        : [];
+    return event.event_type ? [event.event_type] : [];
 }
 
 function getEventTime(event) {
-    const startTime = event.start 
-        || event.event_instances?.[0]?.event_instance?.start 
-        || event.first_date;
-    
-    const date = startTime.slice(0, 16);
+    const startTime = event.start_time || event.start_date;
+    if (!startTime) return null;
+    return startTime.slice(0, 16);
     // if (!startTime) return null;
     // const date = new Date(startTime);
     // const finalDate = date ? date.toISOString().slice(0, 16) : ""
     // return finalDate
-    return date
 }
 
 function getExperienceLabel(experience) {
@@ -35,11 +29,11 @@ function getExperienceLabel(experience) {
 
 function isReminderOnlyEvent(event) {
     const title = event.title || "";
-    const location = event.location_name || "";
-    const eventTypes = getEventTypes(event);
+    const location = event.location || "";
+    const eventTypes = event.event_type || "";
     const isAcademicCalendar =
         location.toLowerCase().includes("academic calendar") ||
-        eventTypes.some((type) => type.toLowerCase() === "academic calendar");
+        eventTypes.toLowerCase() === "academic calendar";
     const reminderTitle = /\b(schedule of classes|registration appointment times?).*available on (?:the )?web\b/i;
 
     return isAcademicCalendar && reminderTitle.test(title);
@@ -55,11 +49,12 @@ function matchesSelectedFilters(event) {
 }
 
 function populateFilters(events) {
+    const eventsArray = Object.values(events);
     const experienceFilter = document.getElementById("experience-filter");
     const eventTypeFilter = document.getElementById("event-type-filter");
-    const experiences = [...new Set(events.map((event) => event.experience).filter(Boolean))]
+    const experiences = [...new Set(eventsArray.map((event) => event.experience).filter(Boolean))]
         .sort((a, b) => getExperienceLabel(a).localeCompare(getExperienceLabel(b)));
-    const eventTypes = [...new Set(events.flatMap(getEventTypes))]
+    const eventTypes = [...new Set(eventsArray.flatMap(getEventTypes))]
         .sort((a, b) => a.localeCompare(b));
 
     experiences.forEach((experience) => {
@@ -114,21 +109,11 @@ function formatEventDate(value) {
     }).format(date);
 }
 
-function getEventUrl(value) {
-    try {
-        const url = new URL(value);
-        if (url.protocol === "https:" || url.protocol === "http:") return url.href;
-    } catch (error) {
-        // Fall through to the campus events homepage.
-    }
-    return "https://campusevents.charlotte.edu/";
-}
-
 function getEventKey(event) {
     return String(
-        event.id ||
-        event.localist_url ||
-        `${event.title || "untitled"}|${event.first_date || "no-date"}|${event.location_name || "no-location"}`
+        event.event_id ||
+        event.page_url ||
+        `${event.title || "untitled"}|${event.start_date || "no-date"}|${event.location || "no-location"}`
     );
 }
 
@@ -179,17 +164,17 @@ function createEventCard(event, onHide) {
     summary.className = "event-card__summary";
     description.className = "event-card__description";
 
-    date.textContent = formatEventDate(event.first_date);
+    date.textContent = formatEventDate(event.start_date);
     title.textContent = event.title || "Untitled Event";
     const eventTypes = getEventTypes(event);
-    meta.textContent = [
-        getExperienceLabel(event.experience),
-        eventTypes.join(", ")
-    ].filter(Boolean).join(" · ");
-    locationText.textContent = event.location_name || "Location to be announced";
+
+    meta.textContent = eventTypes.length
+    ? `${getExperienceLabel(event.experience)} • ${eventTypes.join(", ")}`
+    : getExperienceLabel(event.experience);
+    locationText.textContent = event.location || "Location to be announced";
 
     link.textContent = "View Event";
-    link.href = getEventUrl(event.localist_url);
+    link.href = event.page_url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.setAttribute("aria-label", `View ${title.textContent} event details (opens in a new tab)`);
@@ -225,7 +210,7 @@ function createEventCard(event, onHide) {
     });
 
     summary.textContent = "View description";
-    description.textContent = event.description_text || event.description || "No description provided.";
+    description.textContent = event.description || "No description provided.";
     details.addEventListener("toggle", () => {
         summary.firstChild.textContent = details.open ? "Hide description" : "View description";
     });
@@ -298,11 +283,8 @@ async function loadEvents() {
         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
 
         const data = await response.json();
-        loadedEvents = (Array.isArray(data.events) ? data.events : [])
-            .map((item) => item.event || {})
-            .filter((event) => Object.keys(event).length > 0)
-            .filter((event) => !isReminderOnlyEvent(event));
-        
+        loadedEvents = Object.values(data.events || {});
+        loadedEvents = loadedEvents.filter((event) => !isReminderOnlyEvent(event));
         populateFilters(loadedEvents);
         renderEvents();
     } catch (error) {

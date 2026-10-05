@@ -59,11 +59,7 @@ async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends
     return GetCalendarObjectsByUser(owner.id, db)
 
 @app.get('/calendar/{object_id}', status_code=status.HTTP_200_OK)
-async def GetCalendarObjectByIdHandler(
-    object_id: int, 
-    db: db_dependency, 
-    payload: dict = Depends(validate_token)
-):
+async def GetCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     calendar_object = GetCalendarObjectById(object_id, db)
     

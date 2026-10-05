@@ -54,7 +54,7 @@ def fetch_all_events():
 
     while True:
         # Request a specific page with maximum results per page
-        params = {"pp": per_page, "page": page}
+        params = {"pp": per_page, "page": page,}
         response = requests.get(base_url, params=params)
 
         if response.status_code != 200:
@@ -83,16 +83,36 @@ def fetch_all_events():
 
     print(f"\nSuccessfully retrieved total of {len(all_events)} events:\n")
     
-
+    
+    events_dict = {}
     # Display results
     for item in all_events:
         event = item.get("event", {})
+        event_id = event.get("id")
         title = event.get("title")
         start_date = event.get("first_date")
         location = event.get("location_name")
         description = event.get("description_text")
-
+        page_url = event.get("localist_url")
+        experience = event.get("experience")
         instances = event.get("event_instances", [])
+        
+        filters = event.get("filters", {})
+        event_types = filters.get("event_types", []) if filters else None
+        event_type_name = event_types[0].get("name") if event_types else None
+        
         start_time =  instances[0]["event_instance"]["start"] if instances else None
         end_time = instances[0]["event_instance"]["end"] if instances else None
-    return all_events
+        
+        events_dict[event_id] = {
+            "title": title,
+            "start_date": start_date,
+            "start_time": start_time,
+            "end_time": end_time,
+            "location": location,
+            "description": description,
+            "page_url": page_url,
+            "experience": experience,
+            "event_type": event_type_name,
+        }
+    return events_dict
