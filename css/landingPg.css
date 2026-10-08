@@ -36,7 +36,7 @@ body {
             var(--landing-overlay),
             var(--landing-overlay)
         ),
-        url("../images/landingPg-background-1.avif")
+        url("../images/landing-page/landing-background-1.avif")
         center / cover
         no-repeat;
 

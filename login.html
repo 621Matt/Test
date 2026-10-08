@@ -59,13 +59,100 @@
             padding: 40px 20px;
         }
 
-        .auth-card {
-            width: 100%;
-            max-width: 400px;
+        .auth-shell {
+            width: min(1080px, 100%);
+            min-height: 590px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+            overflow: hidden;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 36px 32px;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+        }
+
+        .auth-visual {
+            position: relative;
+            min-height: 590px;
+            overflow: hidden;
+            isolation: isolate;
+            background: #005035;
+        }
+
+        .carousel-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.035);
+            transition: opacity 1.15s ease, transform 5s ease;
+        }
+
+        .carousel-image.is-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .auth-visual::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(180deg, rgba(0, 30, 20, 0.08) 35%, rgba(0, 40, 27, 0.88) 100%);
+            pointer-events: none;
+        }
+
+        .visual-copy {
+            position: absolute;
+            left: 38px;
+            right: 38px;
+            bottom: 40px;
+            z-index: 2;
+            color: #ffffff;
+        }
+
+        .visual-copy h2 {
+            max-width: 500px;
+            font-size: clamp(1.8rem, 3vw, 2.65rem);
+            line-height: 1.15;
+            font-weight: 600;
+        }
+
+        .visual-copy p {
+            max-width: 470px;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.86);
+            line-height: 1.55;
+        }
+
+        .carousel-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.45);
+            transition: width 0.35s ease, background 0.35s ease;
+        }
+
+        .carousel-dot.is-active {
+            width: 28px;
+            background: #78be20;
+        }
+
+        .auth-card {
+            width: 100%;
+            background: var(--surface);
+            padding: 54px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .auth-card h1 {
@@ -163,6 +250,47 @@
         .auth-switch a:hover {
             text-decoration: underline;
         }
+
+        @media (max-width: 820px) {
+            .auth-page {
+                align-items: flex-start;
+                padding: 24px 16px;
+            }
+
+            .auth-shell {
+                grid-template-columns: 1fr;
+                min-height: 0;
+            }
+
+            .auth-visual {
+                min-height: 280px;
+            }
+
+            .visual-copy {
+                left: 26px;
+                right: 26px;
+                bottom: 26px;
+            }
+
+            .visual-copy p {
+                display: none;
+            }
+
+            .carousel-dots {
+                margin-top: 16px;
+            }
+
+            .auth-card {
+                padding: 38px 28px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .carousel-image,
+            .carousel-dot {
+                transition: none;
+            }
+        }
     </style>
 </head>
 
@@ -172,7 +300,30 @@
 
     <main class="auth-page">
 
-        <div class="auth-card">
+        <section class="auth-shell">
+
+            <div class="auth-visual" aria-label="Niner Atlas student support resources">
+                <img
+                    id="carousel-image-a"
+                    class="carousel-image is-active"
+                    src="images/landing-page/landing-background-1.avif"
+                    alt=""
+                    aria-hidden="true">
+                <img
+                    id="carousel-image-b"
+                    class="carousel-image"
+                    src="images/landing-page/student-support-2.jpg"
+                    alt=""
+                    aria-hidden="true">
+
+                <div class="visual-copy">
+                    <h2>Find your way forward.</h2>
+                    <p>Explore campus resources for your academic, financial, and personal well-being.</p>
+                    <div id="carousel-dots" class="carousel-dots" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <div class="auth-card">
 
             <h1>Welcome Back</h1>
             <p class="subtitle">Sign in to your Niner Atlas account.</p>
@@ -199,7 +350,9 @@
                 Don't have an account? <a href="signup.html">Join Now</a>
             </p>
 
-        </div>
+            </div>
+
+        </section>
 
     </main>
 
@@ -210,6 +363,84 @@
         const form = document.getElementById("login-form");
         const submitBtn = document.getElementById("submit-btn");
         const errorBox = document.getElementById("error-message");
+        const carouselLayers = [
+            document.getElementById("carousel-image-a"),
+            document.getElementById("carousel-image-b")
+        ];
+        const carouselDots = document.getElementById("carousel-dots");
+        const carouselImages = [
+            "images/landing-page/landing-background-1.avif",
+            "images/landing-page/student-support-2.jpg",
+            "images/landing-page/student-support-3.jpg",
+            "images/landing-page/student-support-4.jpg"
+        ];
+
+        const loadImage = (src) => new Promise((resolve) => {
+            const image = new Image();
+            image.onload = () => resolve(src);
+            image.onerror = () => resolve(null);
+            image.src = src;
+        });
+
+        const startCarousel = async () => {
+            const availableImages = (await Promise.all(carouselImages.map(loadImage))).filter(Boolean);
+
+            if (!availableImages.length) {
+                return;
+            }
+
+            let currentImage = 0;
+            let activeLayer = 0;
+            let rotationTimer;
+
+            carouselLayers[0].src = availableImages[0];
+            carouselLayers[1].src = availableImages[Math.min(1, availableImages.length - 1)];
+
+            availableImages.forEach((_, index) => {
+                const dot = document.createElement("span");
+                dot.className = `carousel-dot${index === 0 ? " is-active" : ""}`;
+                carouselDots.appendChild(dot);
+            });
+
+            const updateDots = () => {
+                [...carouselDots.children].forEach((dot, index) => {
+                    dot.classList.toggle("is-active", index === currentImage);
+                });
+            };
+
+            const scheduleNextImage = () => {
+                if (availableImages.length < 2 || document.hidden) {
+                    return;
+                }
+
+                const delay = 3000 + Math.random() * 2000;
+                rotationTimer = window.setTimeout(showNextImage, delay);
+            };
+
+            const showNextImage = () => {
+                currentImage = (currentImage + 1) % availableImages.length;
+                const nextLayer = activeLayer === 0 ? 1 : 0;
+
+                carouselLayers[nextLayer].src = availableImages[currentImage];
+                carouselLayers[nextLayer].classList.add("is-active");
+                carouselLayers[activeLayer].classList.remove("is-active");
+
+                activeLayer = nextLayer;
+                updateDots();
+                scheduleNextImage();
+            };
+
+            document.addEventListener("visibilitychange", () => {
+                window.clearTimeout(rotationTimer);
+                scheduleNextImage();
+            });
+
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                scheduleNextImage();
+            }
+        };
+
+        startCarousel();
 
         const showError = (message) => {
             errorBox.textContent = message;
