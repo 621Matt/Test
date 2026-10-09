@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Response
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Annotated
 from sqlalchemy.orm import Session
@@ -9,7 +9,9 @@ import sql.models
 from sql.database import engine, get_db, Base, db_dependency
 from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
+from sql.database import GetCalendarObjectsByMonth
 from auth import validate_token
+from download import buildcsv
 # from backend.eventscrapper import fetch_all_events
 from eventscrapper import fetch_all_events
 
@@ -57,6 +59,13 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
 async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     return GetCalendarObjectsByUser(owner.id, db)
+
+@app.get('/calendar/export', status_code=status.HTTP_200_OK)
+async def GetMyCalendarObjectsByMonthHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    calendarObjects = GetCalendarObjectsByMonth(owner.id, db)
+    csvData = buildcsv(calendarObjects)
+    return Response(content=csvData, media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="Calendar.csv"'})
 
 @app.get('/calendar/{object_id}', status_code=status.HTTP_200_OK)
 async def GetCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):

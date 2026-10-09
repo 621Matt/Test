@@ -132,10 +132,26 @@ def GetCalendarObjectById(object_id: int, db: Session):
         raise HTTPException(status_code=404, detail="Calendar object not found")
     return calendar_object
 
+
+
 def GetCalendarObjectsByUser(owner_id: int, db: Session):
     query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id)
     result = db.execute(query)
     return result.scalars().all()
+
+def GetCalendarObjectsByMonth(owner_id: int, db: Session):
+    current_month = datetime.today().month
+    if current_month == 12:
+        startOfThisMonth = datetime(datetime.today().year, current_month, 1)
+        startOfNextMonth = datetime(datetime.today().year + 1, 1, 1)
+    else:
+        startOfThisMonth = datetime(datetime.today().year, current_month, 1)
+        startOfNextMonth = datetime(datetime.today().year, current_month + 1, 1)
+    
+    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.time < startOfNextMonth, sql.models.Calendar_Object.time >= startOfThisMonth)
+    result = db.execute(query)
+    return result.scalars().all()
+
 
 def updateCalendarObjectById(owner_id: int, object_id: int, item: CalendarObjectValidation, db: db_dependency):
     query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.id == object_id)
