@@ -56,7 +56,7 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
     return CreateCalendarObject(owner.id, item, db)
 
 @app.get('/calendar', status_code=status.HTTP_200_OK)
-async def GetMyCalendarObjectsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+async def GetCalendarObjectsByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     return GetCalendarObjectsByUser(owner.id, db)
 

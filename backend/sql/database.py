@@ -112,7 +112,8 @@ def CreateCalendarObject(owner_id: int, item: CalendarObjectValidation, db: Sess
 
     new_object = sql.models.Calendar_Object(
         name=item.name,
-        time=item.time,
+        start_time=item.start_time,
+        end_time=item.end_time,
         place=item.place,
         info=item.info,
         type=item.type,
@@ -132,8 +133,6 @@ def GetCalendarObjectById(object_id: int, db: Session):
         raise HTTPException(status_code=404, detail="Calendar object not found")
     return calendar_object
 
-
-
 def GetCalendarObjectsByUser(owner_id: int, db: Session):
     query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id)
     result = db.execute(query)
@@ -148,7 +147,7 @@ def GetCalendarObjectsByMonth(owner_id: int, db: Session):
         startOfThisMonth = datetime(datetime.today().year, current_month, 1)
         startOfNextMonth = datetime(datetime.today().year, current_month + 1, 1)
     
-    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.time < startOfNextMonth, sql.models.Calendar_Object.time >= startOfThisMonth)
+    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.start_time < startOfNextMonth, sql.models.Calendar_Object.start_time >= startOfThisMonth)
     result = db.execute(query)
     return result.scalars().all()
 
@@ -161,7 +160,8 @@ def updateCalendarObjectById(owner_id: int, object_id: int, item: CalendarObject
         raise HTTPException(status_code=404, detail="Calendar object not found")
 
     result.name = item.name or result.name
-    result.time = item.time or result.time
+    result.start_time = item.start_time or result.start_time
+    result.end_time = item.end_time or result.end_time
     result.place = item.place or result.place
     result.info = item.info or result.info
     result.type = item.type or result.type

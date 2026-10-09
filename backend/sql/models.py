@@ -18,7 +18,8 @@ class Calendar_Object(Base):
     __tablename__ = "calendar_objects"
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(50), index=True)
-    time = Column(DateTime, index=True)
+    start_time = Column(DateTime, index=True)
+    end_time = Column(DateTime, index=True)
     place = Column(String(50), index=True, nullable=True)
     info = Column(String(255), nullable=False)
     type = Column(String(25), index=True)

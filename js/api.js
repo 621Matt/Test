@@ -42,7 +42,8 @@ const API = {
     const formattedEvents = rawEvents.map((item) => ({
       id: item.id,
       title: item.name,
-      start: item.time,
+      start: item.start_time,
+      end: item.end_time,
       extendedProps: {
         place: item.place,
         info: item.info,
@@ -59,6 +60,8 @@ const API = {
       headers: getAuthHeaders(),
       body: JSON.stringify(eventData),
     });
+
+    console.log(JSON.stringify(eventData));
 
     if (!response.ok) {
       throw new Error(
@@ -84,10 +87,13 @@ const API = {
 
     const item = await response.json();
 
+    console.log(item);
+
     const formattedUpdatedEvent = {
       id: item.id,
       title: item.name,
-      start: item.time,
+      start: item.start_time,
+      end: item.end_time,
       extendedProps: {
         place: item.place,
         info: item.info,

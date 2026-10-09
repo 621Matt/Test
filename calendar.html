@@ -59,8 +59,11 @@
                         <label for="name">Title: </label>
                         <input type="text" id="name" name="name" maxlength="50" required />
 
-                        <label for="time">Date: </label>
-                        <input type="datetime-local" id="time" name="time" required />
+                        <label for="start">Starts: </label>
+                        <input type="datetime-local" id="start" name="start" required />
+
+                        <label for="end">Ends: </label>
+                        <input type="datetime-local" id="end" name="end" required />
 
                         <label for="info">Description: </label>
                         <textarea id="info" name="info" maxlength="255"></textarea>
@@ -90,6 +93,7 @@
                     <div id="spacer"></div>
                     <h3 class="event-title" id="eventTitle"></h3>
                     <p class="event-start" id="eventStart"></p>
+                    <p class="event-end" id="eventEnd"></p>
                     <p class="event-place" id="eventPlace"></p>
                     <p class="event-info" id="eventInfo"></p>
                     <p class="event-type" id="eventType"></p>

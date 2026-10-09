@@ -9,12 +9,9 @@ function getEventTypes(event) {
 
 function getEventTime(event) {
     const startTime = event.start_time || event.start_date;
+    const endTime = event.end_time;
     if (!startTime) return null;
-    return startTime.slice(0, 16);
-    // if (!startTime) return null;
-    // const date = new Date(startTime);
-    // const finalDate = date ? date.toISOString().slice(0, 16) : ""
-    // return finalDate
+    return [startTime.slice(0, 16), endTime.slice(0, 16)];
 }
 
 function getExperienceLabel(experience) {
@@ -180,18 +177,23 @@ function createEventCard(event, onHide) {
     link.setAttribute("aria-label", `View ${title.textContent} event details (opens in a new tab)`);
 
     //Date Fetch
-    addToCalendar.dataset.startTime = getEventTime(event);
+    a = getEventTime(event);
+    addToCalendar.dataset.startTime = a[0];
+    addToCalendar.dataset.endTime = a[1];
 
     addToCalendar.type = "button";
     addToCalendar.textContent = "Add Event to Calendar";
     addToCalendar.addEventListener("click", (e) => {
     //    const placeholderDate = Temporal.Now.plainDateTimeISO().toString(); 
        const dateValue = e.currentTarget.dataset.startTime;
-    //    console.log(dateValue)
+       const dateValue2 = e.currentTarget.dataset.endTime;
+       console.log(dateValue);
+       console.log(dateValue2);
 
        const event = {
             name: title.textContent,
-            time: dateValue,
+            start_time: dateValue,
+            end_time: dateValue2,
             place: location.textContent,
             info: description.textContent || "No description",
             type: 'Event',

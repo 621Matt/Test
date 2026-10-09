@@ -622,6 +622,7 @@ dialog#myModal::backdrop {
 
 /* Labels and Content Output Fields */
 .event-start,
+.event-end,
 .event-place,
 .event-info,
 .event-type {
@@ -641,6 +642,7 @@ dialog#myModal::backdrop {
 
 /* Field Labels Above Inputs */
 .event-start::before,
+.event-end::before,
 .event-place::before,
 .event-info::before,
 .event-type::before {
@@ -657,6 +659,9 @@ dialog#myModal::backdrop {
 .event-start {
   margin-top: 22px;
 }
+.event-end{
+  margin-top: 22px;
+}
 .event-place {
   margin-top: 22px;
 }
@@ -669,7 +674,10 @@ dialog#myModal::backdrop {
 }
 
 .event-start::before {
-  content: "Date:";
+  content: "Starts:";
+}
+.event-end::before {
+  content: "Ends:";
 }
 .event-place::before {
   content: "Location:";

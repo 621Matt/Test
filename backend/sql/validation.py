@@ -14,7 +14,8 @@ class LoginRequest(BaseModel):
 
 class CalendarObjectValidation(BaseModel):
     name: str
-    time: datetime
+    start_time: datetime
+    end_time: datetime
     place: Optional[str] = None
     info: str
     type: str
