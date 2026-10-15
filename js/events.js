@@ -9,9 +9,14 @@ function getEventTypes(event) {
 
 function getEventTime(event) {
     const startTime = event.start_time || event.start_date;
-    const endTime = event.end_time;
     if (!startTime) return null;
-    return [startTime.slice(0, 16), endTime.slice(0, 16)];
+
+    const endTime = event.end_time || startTime;
+
+    return [
+        startTime.slice(0, 16),
+        endTime.slice(0, 16)
+    ];
 }
 
 function getExperienceLabel(experience) {
