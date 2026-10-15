@@ -63,7 +63,49 @@ Imported `campus` and `canvas` records require `source_id`; duplicate `(owner, s
 
 All new timestamps must include an offset or `Z`. Browser-created dates are converted to UTC before submission. Legacy clients that send naive values are interpreted as `America/New_York` for backward compatibility.
 
-## Test email notifications locally
+## View email notifications locally
+
+The repository includes a Mailpit inbox and PowerShell launchers for a complete local email test. Mailpit captures the messages and renders them in a browser; no message is sent to a real email provider. This mode uses an isolated SQLite database under `.test-tmp/email-notifications` and does not modify `sql/niner_atlasDB.db`.
+
+Requirements:
+
+- Docker Desktop is installed and running.
+- Python dependencies from `requirements.txt` are installed.
+- Ports `8000`, `5500`, `8025`, and `1025` are available. The launcher can reuse an existing frontend on port `5500`, but port `8000` must be free.
+
+From the repository root, run:
+
+```powershell
+.\scripts\start-email-test.ps1 -Reset
+```
+
+The launcher starts Mailpit, starts the frontend when port `5500` is free, migrates the isolated database, enables the notification scheduler, and runs FastAPI in the current terminal. It prints these URLs:
+
+- Niner Atlas: `http://127.0.0.1:5500/signup.html`
+- Mailpit inbox: `http://127.0.0.1:8025`
+- API documentation: `http://127.0.0.1:8000/docs`
+
+To see the complete flow:
+
+1. Create a Niner Atlas account using any address, such as `student@local.test`.
+2. Sign in, open Profile, and select **Verify email**.
+3. Open Mailpit, select **Verify your Niner Atlas email**, and use its verification link.
+4. Return to Profile and select **Send test**. Mailpit displays the `[TEST] Niner Atlas` digest.
+5. Enable email notifications, choose a delivery time one minute ahead, and save. The scheduled digest appears in Mailpit after the scheduler runs.
+
+Stop FastAPI with `Ctrl+C`, then cleanly stop the test services:
+
+```powershell
+.\scripts\stop-email-test.ps1
+```
+
+The isolated account and inbox database remain available for the next run. To stop the services and remove the isolated Niner Atlas test database:
+
+```powershell
+.\scripts\stop-email-test.ps1 -RemoveData
+```
+
+## Run automated notification tests
 
 The automated suite exercises email verification, test digests, scheduled delivery, retry behavior, duplicate-delivery prevention, timezone boundaries, API authorization, and database migrations. It uses disposable SQLite databases and fake email/Discord transports, so it does not contact an SMTP provider, send an external message, or modify `sql/niner_atlasDB.db`.
 

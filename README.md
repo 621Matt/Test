@@ -13,6 +13,7 @@ It is a student calendar that can curate schedules and pull live information abo
 ### Software needed to run
 - VS Code Live Server extension
 - Python 3.11 or newer
+- Docker Desktop for the local browser-based email inbox
 ---
 
 ## Features
@@ -39,7 +40,7 @@ It is a student calendar that can curate schedules and pull live information abo
 - SQLAlchemy and Alembic
 - APScheduler
 
-See [`backend/README.md`](backend/README.md) for setup, migrations, notification configuration, and tests.
+See [`backend/README.md`](backend/README.md) for setup, migrations, notification configuration, the local Mailpit inbox, and tests.
 
 
 ---
