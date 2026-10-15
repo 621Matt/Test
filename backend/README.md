@@ -65,7 +65,7 @@ All new timestamps must include an offset or `Z`. Browser-created dates are conv
 
 ## View email notifications locally
 
-The repository includes a Python local inbox and PowerShell launchers for a complete local email test. The inbox captures messages as `.eml` files and renders them in a browser; no message is sent to a real email provider. This mode uses an isolated SQLite database under `.test-tmp/email-notifications` and does not modify `sql/niner_atlasDB.db`.
+The repository includes a Python local inbox and PowerShell launchers for a complete local email test. The inbox captures messages as `.eml` files and renders them in a browser; no message is sent to a real email provider. The launcher keeps the normal local SQLite database and authentication key so existing accounts and browser sessions continue to work. It checks that migration `20261014_01` is already applied but does not migrate or replace the database.
 
 Requirements:
 
@@ -78,7 +78,7 @@ From the repository root, run:
 .\scripts\start-email-test.ps1 -Reset
 ```
 
-The launcher starts the project inbox, starts the frontend when port `5500` is free, migrates the isolated database, enables the notification scheduler, and runs FastAPI in the current terminal. It prints these URLs:
+The launcher starts the project inbox, starts the frontend when port `5500` is free, checks the current database migration, enables the notification scheduler, and runs FastAPI in the current terminal. It prints these URLs:
 
 - Niner Atlas: `http://127.0.0.1:5500/signup.html`
 - Local inbox: `http://127.0.0.1:8025`
@@ -98,7 +98,7 @@ Stop FastAPI with `Ctrl+C`, then cleanly stop the test services:
 .\scripts\stop-email-test.ps1
 ```
 
-The isolated account and inbox database remain available for the next run. To stop the services and remove the isolated Niner Atlas test database:
+Captured messages remain available for the next run. To stop the services and remove the captured messages and runtime files:
 
 ```powershell
 .\scripts\stop-email-test.ps1 -RemoveData

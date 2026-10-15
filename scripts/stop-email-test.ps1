@@ -34,7 +34,7 @@ if ($RemoveData -and (Test-Path -LiteralPath $runtimeRoot)) {
         throw "Refusing to remove an unexpected runtime directory: $resolvedRuntimeRoot"
     }
     Remove-Item -LiteralPath $resolvedRuntimeRoot -Recurse -Force
-    Write-Host "Removed the isolated email-test database, captured messages, and runtime files."
+    Write-Host "Removed captured messages and email-test runtime files."
 }
 
 Write-Host "Local email test mode is stopped."

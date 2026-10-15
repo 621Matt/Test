@@ -8,7 +8,6 @@ $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $backendRoot = Join-Path $repoRoot "backend"
 $runtimeRoot = Join-Path $repoRoot ".test-tmp\email-notifications"
-$databasePath = Join-Path $runtimeRoot "niner-atlas-email-test.db"
 $mailboxRoot = Join-Path $runtimeRoot "mailbox"
 $mailboxPidPath = Join-Path $runtimeRoot "mailbox.pid"
 $mailboxLogPath = Join-Path $runtimeRoot "mailbox.log"
@@ -80,9 +79,6 @@ if ($resolvedRuntimeRoot -ne $expectedRuntimeRoot) {
 
 if ($Reset) {
     Stop-OwnedProcess -PidPath $mailboxPidPath -CommandPattern "local_mailbox\.py" -Description "local mailbox"
-    if (Test-Path -LiteralPath $databasePath) {
-        Remove-Item -LiteralPath $databasePath -Force
-    }
     if (Test-Path -LiteralPath $mailboxRoot) {
         Remove-Item -LiteralPath $mailboxRoot -Recurse -Force
     }
@@ -139,9 +135,6 @@ else {
     Write-Host "Using the frontend already running on port 5500."
 }
 
-$databaseUrlPath = $databasePath.Replace("\", "/")
-$env:DATABASE_URL = "sqlite:///$databaseUrlPath"
-$env:KEY = "local-email-test-authentication-key-32-characters"
 $env:NOTIFICATION_ENCRYPTION_KEY = "local-email-test-encryption-key-32-characters"
 $env:APP_PUBLIC_URL = "http://127.0.0.1:5500"
 $env:SMTP_HOST = "127.0.0.1"
@@ -154,10 +147,10 @@ $env:NOTIFICATIONS_ENABLED = "true"
 
 Push-Location $backendRoot
 try {
-    Write-Host "Applying migrations to the isolated email-test database..."
-    & $pythonPath -m alembic -c alembic.ini upgrade head
+    Write-Host "Checking the normal local database migration..."
+    & $pythonPath -m alembic -c alembic.ini current --check-heads
     if ($LASTEXITCODE -ne 0) {
-        throw "The isolated database migration failed."
+        throw "The normal local database is not at the current migration head. Apply migrations deliberately before using email test mode."
     }
 
     Write-Host ""
