@@ -7,14 +7,17 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $backendRoot = Join-Path $repoRoot "backend"
-$composeFile = Join-Path $repoRoot "docker-compose.email-test.yml"
 $runtimeRoot = Join-Path $repoRoot ".test-tmp\email-notifications"
 $databasePath = Join-Path $runtimeRoot "niner-atlas-email-test.db"
+$mailboxRoot = Join-Path $runtimeRoot "mailbox"
+$mailboxPidPath = Join-Path $runtimeRoot "mailbox.pid"
+$mailboxLogPath = Join-Path $runtimeRoot "mailbox.log"
+$mailboxErrorPath = Join-Path $runtimeRoot "mailbox-error.log"
+$mailboxScript = Join-Path $PSScriptRoot "local_mailbox.py"
 $frontendPidPath = Join-Path $runtimeRoot "frontend.pid"
 
 function Test-LocalPort {
     param([int]$Port)
-
     $client = [System.Net.Sockets.TcpClient]::new()
     try {
         $connection = $client.ConnectAsync("127.0.0.1", $Port)
@@ -29,11 +32,7 @@ function Test-LocalPort {
 }
 
 function Wait-ForHttp {
-    param(
-        [string]$Uri,
-        [string]$ServiceName
-    )
-
+    param([string]$Uri, [string]$ServiceName)
     foreach ($attempt in 1..40) {
         try {
             $response = Invoke-WebRequest -UseBasicParsing -Uri $Uri -TimeoutSec 1
@@ -48,8 +47,18 @@ function Wait-ForHttp {
     throw "$ServiceName did not become ready at $Uri."
 }
 
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw "Docker is required. Install or start Docker Desktop, then run this command again."
+function Stop-OwnedProcess {
+    param([string]$PidPath, [string]$CommandPattern, [string]$Description)
+    if (-not (Test-Path -LiteralPath $PidPath)) {
+        return
+    }
+    $ownedPid = [int](Get-Content -LiteralPath $PidPath -Raw)
+    $ownedProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$ownedPid" -ErrorAction SilentlyContinue
+    if ($ownedProcess -and $ownedProcess.Name -match "python" -and $ownedProcess.CommandLine -match $CommandPattern) {
+        Stop-Process -Id $ownedPid
+        Write-Host "Stopped the previous $Description process."
+    }
+    Remove-Item -LiteralPath $PidPath -Force
 }
 
 $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
@@ -69,23 +78,51 @@ if ($resolvedRuntimeRoot -ne $expectedRuntimeRoot) {
     throw "Refusing to use an unexpected runtime directory: $resolvedRuntimeRoot"
 }
 
-if ($Reset -and (Test-Path -LiteralPath $databasePath)) {
-    Remove-Item -LiteralPath $databasePath -Force
-}
-
 if ($Reset) {
-    & docker compose --file $composeFile down --volumes
-    if ($LASTEXITCODE -ne 0) {
-        throw "Docker Compose could not reset the Mailpit inbox."
+    Stop-OwnedProcess -PidPath $mailboxPidPath -CommandPattern "local_mailbox\.py" -Description "local mailbox"
+    if (Test-Path -LiteralPath $databasePath) {
+        Remove-Item -LiteralPath $databasePath -Force
+    }
+    if (Test-Path -LiteralPath $mailboxRoot) {
+        Remove-Item -LiteralPath $mailboxRoot -Recurse -Force
     }
 }
 
-Write-Host "Starting the local Mailpit inbox..."
-& docker compose --file $composeFile up --detach
-if ($LASTEXITCODE -ne 0) {
-    throw "Docker Compose could not start Mailpit."
+$mailboxReady = $false
+if ((Test-LocalPort -Port 8025) -and (Test-LocalPort -Port 1025)) {
+    try {
+        $mailboxInfo = Invoke-RestMethod -Uri "http://127.0.0.1:8025/api/messages" -TimeoutSec 2
+        $mailboxReady = $mailboxInfo.service -eq "niner-atlas-local-mailbox"
+    }
+    catch {
+        $mailboxReady = $false
+    }
+    if (-not $mailboxReady) {
+        throw "Ports 8025 and 1025 are occupied by another service. Stop it before starting email test mode."
+    }
 }
-Wait-ForHttp -Uri "http://127.0.0.1:8025" -ServiceName "Mailpit"
+elseif ((Test-LocalPort -Port 8025) -or (Test-LocalPort -Port 1025)) {
+    throw "Only one local mailbox port is available. Free ports 8025 and 1025 before continuing."
+}
+
+if (-not $mailboxReady) {
+    Write-Host "Starting the project local email inbox..."
+    New-Item -ItemType Directory -Path $mailboxRoot -Force | Out-Null
+    $mailboxArguments = "`"$mailboxScript`" --storage `"$mailboxRoot`""
+    $mailbox = Start-Process `
+        -FilePath $pythonPath `
+        -ArgumentList $mailboxArguments `
+        -WorkingDirectory $repoRoot `
+        -WindowStyle Hidden `
+        -RedirectStandardOutput $mailboxLogPath `
+        -RedirectStandardError $mailboxErrorPath `
+        -PassThru
+    Set-Content -LiteralPath $mailboxPidPath -Value $mailbox.Id
+    Wait-ForHttp -Uri "http://127.0.0.1:8025/api/messages" -ServiceName "Local email inbox"
+}
+else {
+    Write-Host "Using the project local inbox already running on port 8025."
+}
 
 if (-not (Test-LocalPort -Port 5500)) {
     Write-Host "Starting the frontend on http://127.0.0.1:5500..."
@@ -126,13 +163,12 @@ try {
     Write-Host ""
     Write-Host "Local email test mode is ready:" -ForegroundColor Green
     Write-Host "  Niner Atlas: http://127.0.0.1:5500/signup.html"
-    Write-Host "  Mailpit inbox: http://127.0.0.1:8025"
+    Write-Host "  Local inbox: http://127.0.0.1:8025"
     Write-Host "  API documentation: http://127.0.0.1:8000/docs"
     Write-Host ""
-    Write-Host "Create an account, verify its email in Mailpit, then use Send test on the Profile page."
+    Write-Host "Create an account, verify its email in the local inbox, then use Send test on the Profile page."
     Write-Host "Press Ctrl+C to stop the API. Run .\scripts\stop-email-test.ps1 from the repository root afterward."
     Write-Host ""
-
     & $pythonPath -m uvicorn main:app --host 127.0.0.1 --port 8000
 }
 finally {

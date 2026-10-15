@@ -6,31 +6,26 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$composeFile = Join-Path $repoRoot "docker-compose.email-test.yml"
 $runtimeRoot = Join-Path $repoRoot ".test-tmp\email-notifications"
 $frontendPidPath = Join-Path $runtimeRoot "frontend.pid"
+$mailboxPidPath = Join-Path $runtimeRoot "mailbox.pid"
 
-if (Test-Path -LiteralPath $frontendPidPath) {
-    $frontendPid = [int](Get-Content -LiteralPath $frontendPidPath -Raw)
-    $frontendProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$frontendPid" -ErrorAction SilentlyContinue
-    if ($frontendProcess -and $frontendProcess.Name -match "python" -and $frontendProcess.CommandLine -match "http\.server\s+5500") {
-        Stop-Process -Id $frontendPid
-        Write-Host "Stopped the email-test frontend process."
+function Stop-OwnedProcess {
+    param([string]$PidPath, [string]$CommandPattern, [string]$Description)
+    if (-not (Test-Path -LiteralPath $PidPath)) {
+        return
     }
-    Remove-Item -LiteralPath $frontendPidPath -Force
+    $ownedPid = [int](Get-Content -LiteralPath $PidPath -Raw)
+    $ownedProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$ownedPid" -ErrorAction SilentlyContinue
+    if ($ownedProcess -and $ownedProcess.Name -match "python" -and $ownedProcess.CommandLine -match $CommandPattern) {
+        Stop-Process -Id $ownedPid
+        Write-Host "Stopped the $Description process."
+    }
+    Remove-Item -LiteralPath $PidPath -Force
 }
 
-if (Get-Command docker -ErrorAction SilentlyContinue) {
-    if ($RemoveData) {
-        & docker compose --file $composeFile down --volumes
-    }
-    else {
-        & docker compose --file $composeFile down
-    }
-    if ($LASTEXITCODE -ne 0) {
-        throw "Docker Compose could not stop Mailpit."
-    }
-}
+Stop-OwnedProcess -PidPath $frontendPidPath -CommandPattern "http\.server\s+5500" -Description "email-test frontend"
+Stop-OwnedProcess -PidPath $mailboxPidPath -CommandPattern "local_mailbox\.py" -Description "local mailbox"
 
 if ($RemoveData -and (Test-Path -LiteralPath $runtimeRoot)) {
     $resolvedRuntimeRoot = (Resolve-Path $runtimeRoot).Path
@@ -39,7 +34,7 @@ if ($RemoveData -and (Test-Path -LiteralPath $runtimeRoot)) {
         throw "Refusing to remove an unexpected runtime directory: $resolvedRuntimeRoot"
     }
     Remove-Item -LiteralPath $resolvedRuntimeRoot -Recurse -Force
-    Write-Host "Removed the isolated email-test database and runtime files."
+    Write-Host "Removed the isolated email-test database, captured messages, and runtime files."
 }
 
 Write-Host "Local email test mode is stopped."
