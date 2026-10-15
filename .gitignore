@@ -19,6 +19,7 @@ backend/pyvenv.cfg
 .venv/
 .pytest_cache/
 .test-tmp/
+.local-email-test-tmp/
 .coverage
 
 # Windows Explorer / shortcut metadata

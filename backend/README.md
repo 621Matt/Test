@@ -63,10 +63,49 @@ Imported `campus` and `canvas` records require `source_id`; duplicate `(owner, s
 
 All new timestamps must include an offset or `Z`. Browser-created dates are converted to UTC before submission. Legacy clients that send naive values are interpreted as `America/New_York` for backward compatibility.
 
-## Tests
+## Test email notifications locally
+
+The automated suite exercises email verification, test digests, scheduled delivery, retry behavior, duplicate-delivery prevention, timezone boundaries, API authorization, and database migrations. It uses disposable SQLite databases and fake email/Discord transports, so it does not contact an SMTP provider, send an external message, or modify `sql/niner_atlasDB.db`.
+
+From the repository root, run:
 
 ```powershell
+Set-Location .\backend
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+
+$env:NOTIFICATIONS_ENABLED = "false"
 python -m pytest -q
 ```
 
-Tests use disposable SQLite databases and fake email/Discord transports. They do not send external messages or modify `sql/niner_atlasDB.db`.
+A successful run exits with code `0` and reports that every test passed. The current suite reports:
+
+```text
+12 passed
+```
+
+If pytest cannot access its default Windows temporary or cache directories, use the repository's ignored test directory and disable the cache plugin:
+
+```powershell
+$testTemp = Join-Path (Get-Location) ".local-email-test-tmp"
+if (Test-Path -LiteralPath $testTemp) {
+    throw "$testTemp already exists; remove or rename it before running this test."
+}
+New-Item -ItemType Directory -Path $testTemp | Out-Null
+python -m pytest -q -p no:cacheprovider --basetemp $testTemp
+```
+
+The temporary directory is test output only and must not be committed. Remove it after pytest finishes:
+
+```powershell
+$testTemp = (Resolve-Path -LiteralPath .\.local-email-test-tmp).Path
+$backendRoot = (Resolve-Path .).Path
+if (Split-Path $testTemp -Parent -ne $backendRoot) {
+    throw "Refusing to remove a test directory outside the backend folder."
+}
+Remove-Item -LiteralPath $testTemp -Recurse -Force
+```
+
+The local suite proves the application's notification logic and API behavior. Testing delivery through Gmail, Microsoft 365, or another provider is a separate integration test that requires valid SMTP credentials and sends a real external email.
