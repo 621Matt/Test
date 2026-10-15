@@ -280,6 +280,20 @@ body {
     background: var(--niner-green-hover);
 }
 
+.event-card__add-status {
+    flex-basis: 100%;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+}
+
+.event-card__add-status:empty {
+    display: none;
+}
+
+.event-card__add-status--error {
+    color: var(--error);
+}
+
 .event-card__link:focus-visible,
 .event-card__hide:focus-visible,
 .event-card__add:focus-visible,

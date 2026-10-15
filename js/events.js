@@ -146,6 +146,7 @@ function createEventCard(event, onHide) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const description = document.createElement("p");
+    const addStatus = document.createElement("span");
 
     card.className = "event-card";
     date.className = "event-card__date";
@@ -160,6 +161,9 @@ function createEventCard(event, onHide) {
     details.className = "event-card__details";
     summary.className = "event-card__summary";
     description.className = "event-card__description";
+    addStatus.className = "event-card__add-status";
+    addStatus.setAttribute("role", "status");
+    addStatus.setAttribute("aria-live", "polite");
 
     date.textContent = formatEventDate(event.start_date);
     title.textContent = event.title || "Untitled Event";
@@ -177,29 +181,38 @@ function createEventCard(event, onHide) {
     link.setAttribute("aria-label", `View ${title.textContent} event details (opens in a new tab)`);
 
     //Date Fetch
-    a = getEventTime(event);
-    addToCalendar.dataset.startTime = a[0];
-    addToCalendar.dataset.endTime = a[1];
+    const eventTimes = getEventTime(event);
+    addToCalendar.dataset.startTime = eventTimes[0];
+    addToCalendar.dataset.endTime = eventTimes[1] || eventTimes[0];
 
     addToCalendar.type = "button";
     addToCalendar.textContent = "Add Event to Calendar";
-    addToCalendar.addEventListener("click", (e) => {
-    //    const placeholderDate = Temporal.Now.plainDateTimeISO().toString(); 
+    addToCalendar.addEventListener("click", async (e) => {
        const dateValue = e.currentTarget.dataset.startTime;
        const dateValue2 = e.currentTarget.dataset.endTime;
-       console.log(dateValue);
-       console.log(dateValue2);
-
-       const event = {
+       const calendarEvent = {
             name: title.textContent,
             start_time: dateValue,
             end_time: dateValue2,
-            place: location.textContent,
+            place: locationText.textContent,
             info: description.textContent || "No description",
             type: 'Event',
+            source_kind: "campus",
+            source_id: String(event.event_id),
+            source_url: event.page_url || null,
         };
-        API.createEvent(event);
-        // alert("Event Added to Your Calendar")
+        addToCalendar.disabled = true;
+        addStatus.classList.remove("event-card__add-status--error");
+        addStatus.textContent = "Adding…";
+        try {
+            await API.createEvent(calendarEvent);
+            addToCalendar.textContent = "Added to Calendar";
+            addStatus.textContent = "This event was added to your calendar.";
+        } catch (error) {
+            addToCalendar.disabled = false;
+            addStatus.classList.add("event-card__add-status--error");
+            addStatus.textContent = error.message;
+        }
     });
 
     hideButton.type = "button";
@@ -219,7 +232,7 @@ function createEventCard(event, onHide) {
 
     body.append(title, meta);
     location.append(createLocationIcon(), locationText);
-    actions.append(addToCalendar, link, hideButton);
+    actions.append(addToCalendar, link, hideButton, addStatus);
     details.append(summary, description);
     card.append(date, body, location, actions, details);
 

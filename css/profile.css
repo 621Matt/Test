@@ -16,7 +16,7 @@ html {
 }
 
 .profile-page {
-    width: min(900px, calc(100% - 40px));
+    width: min(1040px, calc(100% - 40px));
     margin: 0 auto;
     padding: 56px 0 72px;
 }
@@ -128,6 +128,31 @@ html {
     font-size: 0.72rem;
 }
 
+.profile-message--error {
+    color: var(--error);
+}
+
+.profile-verification {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.profile-verification--success {
+    border-color: var(--niner-light-green);
+    color: var(--text-primary);
+}
+
+.profile-verification--error {
+    border-color: var(--error);
+    background: var(--error-background);
+    color: var(--error);
+}
+
 .profile-card__content {
     min-width: 0;
     padding: 42px;
@@ -223,6 +248,149 @@ html {
     font-size: 0.82rem;
 }
 
+.profile-error a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.notification-settings {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+}
+
+.notification-settings__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.notification-settings__header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.notification-settings__intro {
+    margin: 8px 0 22px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.notification-channel {
+    margin: 0 0 16px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-secondary);
+}
+
+.notification-channel legend {
+    padding: 0 7px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.notification-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.notification-toggle input {
+    width: 17px;
+    height: 17px;
+    margin: 2px 0 0;
+    accent-color: var(--niner-green);
+}
+
+.notification-field {
+    display: grid;
+    gap: 7px;
+    margin-top: 14px;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.notification-field input,
+.notification-field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--background);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.notification-help {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    line-height: 1.45;
+}
+
+.notification-channel__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.notification-badge {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.notification-badge--success {
+    border-color: var(--niner-light-green);
+    color: var(--niner-light-green);
+}
+
+.notification-schedule {
+    display: grid;
+    grid-template-columns: minmax(130px, 0.65fr) minmax(220px, 1.35fr);
+    gap: 14px;
+}
+
+.notification-form__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+.notification-form__footer .profile-message {
+    margin: 0;
+}
+
+.profile-button:disabled,
+.profile-signout:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.notification-field input:focus-visible,
+.notification-field select:focus-visible,
+.notification-toggle input:focus-visible {
+    outline: 2px solid var(--niner-light-green);
+    outline-offset: 2px;
+}
+
 .profile-card__footer {
     display: flex;
     align-items: center;
@@ -247,7 +415,7 @@ html {
 
 @media (max-width: 700px) {
     .profile-page {
-        width: min(100% - 24px, 900px);
+        width: min(100% - 24px, 1040px);
         padding: 36px 0 50px;
     }
 
@@ -279,6 +447,15 @@ html {
 
     .profile-card__footer {
         align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notification-schedule {
+        grid-template-columns: 1fr;
+    }
+
+    .notification-form__footer {
+        align-items: stretch;
         flex-direction: column;
     }
 }

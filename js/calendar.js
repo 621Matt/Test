@@ -162,11 +162,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const eventData = {
       name: rawData.name?.trim(),
-      start_time: rawData.start,
-      end_time: rawData.end,
+      start_time: new Date(rawData.start).toISOString(),
+      end_time: new Date(rawData.end).toISOString(),
       place: rawData.place?.trim() || null,
       info: rawData.info?.trim() || "No description provided",
       type: rawData.type || "Event",
+      source_kind: selectedEvent?.extendedProps?.sourceKind || "custom",
+      source_id: selectedEvent?.extendedProps?.sourceId || null,
+      source_url: selectedEvent?.extendedProps?.sourceUrl || null,
     };
 
     // console.log(eventData);

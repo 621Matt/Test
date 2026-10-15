@@ -16,6 +16,10 @@ __pycache__/
 backend/Lib/
 backend/Scripts/
 backend/pyvenv.cfg
+.venv/
+.pytest_cache/
+.test-tmp/
+.coverage
 
 # Windows Explorer / shortcut metadata
 Thumbs.db

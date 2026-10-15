@@ -105,6 +105,7 @@ def fetch_all_events():
         end_time = instances[0]["event_instance"]["end"] if instances else None
         
         events_dict[event_id] = {
+            "event_id": event_id,
             "title": title,
             "start_date": start_date,
             "start_time": start_time,

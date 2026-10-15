@@ -1,27 +1,33 @@
-from sqlalchemy import create_engine, select, delete
+from __future__ import annotations
+
+from sqlalchemy import create_engine, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Annotated
 from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException
+from zoneinfo import ZoneInfo
 
-import sql.models
 from sql.validation import AccountValidation, CalendarObjectValidation
 
 from sql.security import hash_password, verify_password
-from auth import create_token, validate_token
-from eventscrapper import fetch_all_events
+from auth import create_token
 
 DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')
-DATABASE_URL = f"sqlite:///{os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')}"
-engine = create_engine(DATABASE_URL);
+DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{DB_FILE}")
+engine_options = {"connect_args": {"check_same_thread": False}} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, **engine_options)
 
 
-Local_session = sessionmaker(bind=engine, autoflush=False)
+Local_session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 Base = declarative_base()
+
+# Import models only after Base exists; models import Base from this module.
+from sql import models  # noqa: E402
 
 
 def get_db():
@@ -37,12 +43,12 @@ db_dependency = Annotated[Session, Depends(get_db)]
 # ----- functions for navigating the database -----
 
 def CreateAccount(user: AccountValidation, db: Session):
-    query = select(sql.models.Accounts).where(
-        (sql.models.Accounts.username == user.username) | 
-        (sql.models.Accounts.email == user.email)
+    query = select(models.Accounts).where(
+        (models.Accounts.username == user.username) |
+        (models.Accounts.email == user.email)
     )
     existing_user = db.execute(query).scalar_one_or_none()
-    
+
     if existing_user:
         raise HTTPException(
             status_code=409,
@@ -52,7 +58,7 @@ def CreateAccount(user: AccountValidation, db: Session):
     #encryption from security.py
     hashed_pw = hash_password(user.password)
         
-    new_user = sql.models.Accounts(
+    new_user = models.Accounts(
         username=user.username,
         email=user.email,
         password=hashed_pw
@@ -67,7 +73,7 @@ def CreateAccount(user: AccountValidation, db: Session):
     }
         
 def FindUser(username: str, db: Session):
-    query = select(sql.models.Accounts).where(sql.models.Accounts.username == username)
+    query = select(models.Accounts).where(models.Accounts.username == username)
     result = db.execute(query)
     user = result.scalar_one_or_none()
     if user is None:
@@ -104,29 +110,63 @@ def GetProfile(username, db, payload):
         "email": user.email
     }
 
+def _as_utc_naive(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=ZoneInfo("America/New_York"))
+    return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def serialize_calendar_object(item: models.Calendar_Object) -> dict:
+    def iso_utc(value: datetime | None):
+        if value is None:
+            return None
+        return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+
+    return {
+        "id": item.id,
+        "name": item.name,
+        "start_time": iso_utc(item.start_time),
+        "end_time": iso_utc(item.end_time),
+        "place": item.place,
+        "info": item.info,
+        "type": item.type,
+        "source_kind": item.source_kind,
+        "source_id": item.source_id,
+        "source_url": item.source_url,
+        "owner_id": item.owner_id,
+    }
+
+
 def CreateCalendarObject(owner_id: int, item: CalendarObjectValidation, db: Session):
     # confirm the owner exists before attaching a row to them
-    owner = db.get(sql.models.Accounts, owner_id)
+    owner = db.get(models.Accounts, owner_id)
     if owner is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    new_object = sql.models.Calendar_Object(
+    new_object = models.Calendar_Object(
         name=item.name,
-        start_time=item.start_time,
-        end_time=item.end_time,
+        start_time=_as_utc_naive(item.start_time),
+        end_time=_as_utc_naive(item.end_time),
         place=item.place,
         info=item.info,
         type=item.type,
+        source_kind=item.source_kind or "custom",
+        source_id=item.source_id,
+        source_url=item.source_url,
         owner_id=owner_id
     )
 
-    db.add(new_object)
-    db.commit()
+    try:
+        db.add(new_object)
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="This imported event is already on your calendar") from error
     db.refresh(new_object)
-    return new_object
+    return serialize_calendar_object(new_object)
 
 def GetCalendarObjectById(object_id: int, db: Session):
-    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.id == object_id)
+    query = select(models.Calendar_Object).where(models.Calendar_Object.id == object_id)
     result = db.execute(query)
     calendar_object = result.scalar_one_or_none()
     if calendar_object is None:
@@ -134,50 +174,54 @@ def GetCalendarObjectById(object_id: int, db: Session):
     return calendar_object
 
 def GetCalendarObjectsByUser(owner_id: int, db: Session):
-    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id)
+    query = select(models.Calendar_Object).where(models.Calendar_Object.owner_id == owner_id)
     result = db.execute(query)
     return result.scalars().all()
 
 def GetCalendarObjectsByMonth(owner_id: int, db: Session):
-    current_month = datetime.today().month
+    eastern_now = datetime.now(ZoneInfo("America/New_York"))
+    current_month = eastern_now.month
     if current_month == 12:
-        startOfThisMonth = datetime(datetime.today().year, current_month, 1)
-        startOfNextMonth = datetime(datetime.today().year + 1, 1, 1)
+        startOfThisMonth = datetime(eastern_now.year, current_month, 1, tzinfo=ZoneInfo("America/New_York"))
+        startOfNextMonth = datetime(eastern_now.year + 1, 1, 1, tzinfo=ZoneInfo("America/New_York"))
     else:
-        startOfThisMonth = datetime(datetime.today().year, current_month, 1)
-        startOfNextMonth = datetime(datetime.today().year, current_month + 1, 1)
+        startOfThisMonth = datetime(eastern_now.year, current_month, 1, tzinfo=ZoneInfo("America/New_York"))
+        startOfNextMonth = datetime(eastern_now.year, current_month + 1, 1, tzinfo=ZoneInfo("America/New_York"))
+    startOfThisMonth = startOfThisMonth.astimezone(timezone.utc).replace(tzinfo=None)
+    startOfNextMonth = startOfNextMonth.astimezone(timezone.utc).replace(tzinfo=None)
     
-    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.start_time < startOfNextMonth, sql.models.Calendar_Object.start_time >= startOfThisMonth)
+    query = select(models.Calendar_Object).where(models.Calendar_Object.owner_id == owner_id, models.Calendar_Object.start_time < startOfNextMonth, models.Calendar_Object.start_time >= startOfThisMonth)
     result = db.execute(query)
     return result.scalars().all()
 
 
 def updateCalendarObjectById(owner_id: int, object_id: int, item: CalendarObjectValidation, db: db_dependency):
-    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.id == object_id)
+    query = select(models.Calendar_Object).where(models.Calendar_Object.owner_id == owner_id, models.Calendar_Object.id == object_id)
     result = db.execute(query).scalar_one_or_none()
 
     if not result:
         raise HTTPException(status_code=404, detail="Calendar object not found")
 
     result.name = item.name or result.name
-    result.start_time = item.start_time or result.start_time
-    result.end_time = item.end_time or result.end_time
+    result.start_time = _as_utc_naive(item.start_time) if item.start_time else result.start_time
+    result.end_time = _as_utc_naive(item.end_time) if item.end_time else result.end_time
     result.place = item.place or result.place
     result.info = item.info or result.info
     result.type = item.type or result.type
+    result.source_kind = item.source_kind or result.source_kind
+    result.source_id = item.source_id if item.source_id is not None else result.source_id
+    result.source_url = item.source_url if item.source_url is not None else result.source_url
 
     db.add(result)
     db.commit()
     db.refresh(result)
-    return result
+    return serialize_calendar_object(result)
     
 def deleteCalendarObjectById(owner_id: int, object_id: int, db: Session):
-    query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.id == object_id)
+    query = select(models.Calendar_Object).where(models.Calendar_Object.owner_id == owner_id, models.Calendar_Object.id == object_id)
     result = db.execute(query).scalar_one_or_none()
     if not result:
         raise HTTPException(status_code=404, detail="Calendar object not found")
     db.delete(result)
     db.commit()
     return result.name
-
-    
