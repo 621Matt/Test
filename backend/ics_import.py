@@ -1,3 +1,9 @@
+"""Fetch public Canvas ICS feeds and convert VEVENTs to calendar model fields.
+
+Keep network access and ICS parsing separate so each can be debugged and tested
+without requiring a live Canvas feed.
+"""
+
 import ipaddress
 import socket
 from datetime import date, datetime, time, timezone
@@ -13,6 +19,7 @@ MAX_ICS_EVENTS = 1000
 
 
 def _validate_public_https_url(url: str) -> None:
+    """Reject non-HTTPS and non-public hosts before each outbound request."""
     try:
         parsed_url = urlsplit(url)
         port = parsed_url.port
@@ -48,11 +55,14 @@ def _validate_public_https_url(url: str) -> None:
 
 
 def fetch_ics(url: str) -> str:
+    """Download a bounded ICS feed, validating every redirect destination."""
     session = requests.Session()
     session.trust_env = False
     current_url = url
 
     for redirect_count in range(4):
+        # Redirects are checked individually; do not let a public feed redirect
+        # the backend to a private network or an untrusted non-HTTPS URL.
         _validate_public_https_url(current_url)
         try:
             response = session.get(
@@ -104,6 +114,7 @@ def _unescape_ics_text(value: str) -> str:
 
 
 def _parse_content_line(line: str) -> tuple[str, dict[str, str], str] | None:
+    """Split an ICS property into its name, parameters, and raw value."""
     header, separator, value = line.partition(":")
     if not separator:
         return None
@@ -118,6 +129,7 @@ def _parse_content_line(line: str) -> tuple[str, dict[str, str], str] | None:
 
 
 def _parse_ics_datetime(value: str, tzid: str | None, client_zone: ZoneInfo) -> datetime:
+    """Convert timed values to the browser timezone; preserve all-day dates."""
     if len(value) == 8 and "T" not in value:
         return datetime.combine(date.fromisoformat(f"{value[:4]}-{value[4:6]}-{value[6:8]}"), time.min)
 
@@ -146,6 +158,12 @@ def _parse_ics_datetime(value: str, tzid: str | None, client_zone: ZoneInfo) -> 
 
 
 def parse_ics_events(content: str, client_timezone: str) -> list[dict[str, object]]:
+    """Parse VEVENTs into fields accepted by Calendar_Object.
+
+    ICS line folding is removed before properties are parsed. Naive values are
+    interpreted in the supplied client timezone; the model stores naive local
+    datetimes, matching the existing manually-created calendar events.
+    """
     try:
         client_zone = ZoneInfo(client_timezone)
     except (ValueError, ZoneInfoNotFoundError) as error:
@@ -153,6 +171,8 @@ def parse_ics_events(content: str, client_timezone: str) -> list[dict[str, objec
 
     unfolded_lines: list[str] = []
     for line in content.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        # RFC 5545 folds long properties by starting continuation lines with
+        # whitespace; remove only that first continuation character.
         if line.startswith((" ", "\t")) and unfolded_lines:
             unfolded_lines[-1] += line[1:]
         else:
@@ -180,6 +200,8 @@ def parse_ics_events(content: str, client_timezone: str) -> list[dict[str, objec
                 start_value, start_parameters.get("TZID"), client_zone
             )
             end_entry = current_event.get("DTEND")
+            # All-day events commonly use an exclusive DTEND; retaining it
+            # makes the calendar show the full date range.
             end_time = start_time
             if end_entry:
                 end_parameters, end_value = end_entry

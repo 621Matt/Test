@@ -170,6 +170,8 @@ document.addEventListener("DOMContentLoaded", function () {
   importCalendarForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const url = new FormData(importCalendarForm).get("url").trim();
+    // Show API errors in the dialog; they are otherwise easy to miss because
+    // the calendar's existing source reports load failures separately.
     importCalendarStatus.textContent = "Importing calendar...";
 
     try {

@@ -55,6 +55,8 @@ const API = {
   },
 
   async importCanvasCalendar(url) {
+    // The browser sends its IANA timezone so backend-stored local datetimes
+    // match the timezone used to display events in FullCalendar.
     const response = await fetch(`${API_BASE_URL}/calendar/import`, {
       method: "POST",
       headers: getAuthHeaders(),

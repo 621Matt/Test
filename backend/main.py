@@ -59,9 +59,12 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
 
 @app.post('/calendar/import', status_code=status.HTTP_200_OK)
 def ImportCanvasCalendarHandler(request: CalendarImportRequest, db: db_dependency, payload: dict = Depends(validate_token)):
+    """Import a user's Canvas ICS feed into their existing calendar objects."""
     owner = FindUser(payload.get('sub'), db)
     event_data = parse_ics_events(fetch_ics(request.url), request.client_timezone)
 
+    # Canvas feeds may include events on every import. Name + start is the
+    # current model's simplest stable key because it has no external event ID.
     existing_events = GetCalendarObjectsByUser(owner.id, db)
     existing_keys = {(item.name, item.start_time) for item in existing_events}
     new_events = []
