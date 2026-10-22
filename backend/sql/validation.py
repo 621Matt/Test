@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 from typing import Optional
 
@@ -19,3 +19,7 @@ class CalendarObjectValidation(BaseModel):
     place: Optional[str] = None
     info: str
     type: str
+
+class CalendarImportRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+    client_timezone: str

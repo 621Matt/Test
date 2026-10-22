@@ -54,6 +54,23 @@ const API = {
     return formattedEvents;
   },
 
+  async importCanvasCalendar(url) {
+    const response = await fetch(`${API_BASE_URL}/calendar/import`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        url,
+        client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      }),
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || `Failed to import calendar: ${response.statusText}`);
+    }
+    return result;
+  },
+
   async createEvent(eventData) {
     const response = await fetch(`${API_BASE_URL}/calendar`, {
       method: "POST",

@@ -8,8 +8,10 @@ from sqlalchemy import select
 import sql.models
 from sql.database import engine, get_db, Base, db_dependency
 from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
+from sql.validation import CalendarImportRequest
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from sql.database import GetCalendarObjectsByMonth
+from ics_import import fetch_ics, parse_ics_events
 from auth import validate_token
 from download import buildcsv
 # from backend.eventscrapper import fetch_all_events
@@ -54,6 +56,25 @@ async def LoginCredentialsHandler(credentials: LoginRequest, db: db_dependency):
 async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dependency,payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     return CreateCalendarObject(owner.id, item, db)
+
+@app.post('/calendar/import', status_code=status.HTTP_200_OK)
+def ImportCanvasCalendarHandler(request: CalendarImportRequest, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    event_data = parse_ics_events(fetch_ics(request.url), request.client_timezone)
+
+    existing_events = GetCalendarObjectsByUser(owner.id, db)
+    existing_keys = {(item.name, item.start_time) for item in existing_events}
+    new_events = []
+    for event in event_data:
+        key = (event["name"], event["start_time"])
+        if key in existing_keys:
+            continue
+        existing_keys.add(key)
+        new_events.append(sql.models.Calendar_Object(**event, owner_id=owner.id))
+
+    db.add_all(new_events)
+    db.commit()
+    return {"imported": len(new_events), "skipped": len(event_data) - len(new_events)}
 
 @app.get('/calendar', status_code=status.HTTP_200_OK)
 async def GetCalendarObjectsByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):

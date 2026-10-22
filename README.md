@@ -17,7 +17,7 @@ It is a student calendar that can curate schedules and pull live information abo
 ## Features
 - Calander **
 - Account Creation **
-- Canvas RSS Feed
+- Canvas calendar ICS import
 - Resource Fetch
 - To Do List
 

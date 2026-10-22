@@ -45,6 +45,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const eventForm = document.getElementById("eventForm");
   const cancelFormBtn = document.getElementById("cancelForm");
   const formTitle = document.getElementById("formTitle");
+  const importCalendarModal = document.getElementById("importCalendarModal");
+  const importCalendarForm = document.getElementById("importCalendarForm");
+  const importCalendarStatus = document.getElementById("importCalendarStatus");
+  const cancelCalendarImport = document.getElementById("cancelCalendarImport");
 
   const selectedEventInfo = document.getElementById("eventModal");
   const eventTitle = document.getElementById("eventTitle");
@@ -64,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
     headerToolbar: {
       left: "prev,next today",
       center: "title",
-      right: "dayGridMonth,timeGridWeek,timeGridDay addEventButton",
+      right: "dayGridMonth,timeGridWeek,timeGridDay addEventButton importCalendarButton",
     },
 
     // fix so that unselect it prompts event creation / autofills date
@@ -104,6 +108,13 @@ document.addEventListener("DOMContentLoaded", function () {
           // console.log('oh yea');
           formTitle.textContent = "Create Event";
           eventCreationModal.showModal();
+        },
+      },
+      importCalendarButton: {
+        text: "Import Canvas Calendar",
+        click: function () {
+          importCalendarStatus.textContent = "";
+          importCalendarModal.showModal();
         },
       },
     },
@@ -149,6 +160,26 @@ document.addEventListener("DOMContentLoaded", function () {
   cancelFormBtn.addEventListener("click", () => {
     eventForm.reset();
     eventCreationModal.close();
+  });
+
+  cancelCalendarImport.addEventListener("click", () => {
+    importCalendarForm.reset();
+    importCalendarModal.close();
+  });
+
+  importCalendarForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const url = new FormData(importCalendarForm).get("url").trim();
+    importCalendarStatus.textContent = "Importing calendar...";
+
+    try {
+      const result = await API.importCanvasCalendar(url);
+      importCalendarStatus.textContent =
+        `Imported ${result.imported} events; skipped ${result.skipped} duplicates.`;
+      calendar.refetchEvents();
+    } catch (error) {
+      importCalendarStatus.textContent = error.message;
+    }
   });
 
   eventForm.addEventListener("submit", async function (e) {

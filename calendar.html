@@ -86,6 +86,23 @@
                 </div>
             </dialog>
 
+            <dialog id="importCalendarModal">
+                <div class="modal-content">
+                    <h2>Import Canvas Calendar</h2>
+                    <p>In Canvas, copy the Calendar Feed URL from the Calendar page and paste it here.</p>
+                    <form id="importCalendarForm">
+                        <label for="calendarFeedUrl">Calendar Feed URL:</label>
+                        <input type="url" id="calendarFeedUrl" name="url" required
+                            placeholder="https://canvas.example.edu/feeds/calendars/..." />
+                        <p id="importCalendarStatus" role="status" aria-live="polite"></p>
+                        <div class="form-options">
+                            <button type="submit" class="submitBtn">Import Events</button>
+                            <button type="button" id="cancelCalendarImport" class="cancelBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
+
             <!-- add classes for better uniform styling -->
             <dialog id="eventModal">
                 <div class="event-content">
