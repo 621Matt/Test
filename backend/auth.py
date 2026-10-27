@@ -1,6 +1,7 @@
 import jwt
 import os
 import secrets
+import csv
 from dotenv import load_dotenv
 from fastapi import HTTPException, status, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -35,6 +36,68 @@ def key_handler():
     except (IOError, OSError) as error:
         print("Unable to create key")
         return None
+
+class tokenBlacklist:
+    def __init__(self, filepath=None):
+        self.filepath = filepath or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "token_blacklist.csv"
+        )
+        if not os.path.exists(self.filepath):
+            with open(self.filepath, "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["token", "expires_at"])
+                
+    def add(self, token: str, payload: dict):
+        expires_at = payload.get("exp")
+
+        if not isinstance(expires_at, (int, float)):
+            raise HTTPException(status_code=400, detail="Invalid token expiration")
+            
+        self.cleanup()
+
+        with open(self.filepath, "a", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow([token, expires_at])
+        return {"message": "Token has been blacklisted"}
+
+    def validate(self, token: str) -> bool:
+        self.cleanup()
+        with open(self.filepath, "r", newline="") as f:
+            reader = csv.reader(f)
+            next(reader, None)
+            for row in reader:
+                if len(row) < 2:
+                    continue
+                stored_token, expires_at = row[0], row[1]
+                if stored_token == token and float(expires_at) > datetime.now(
+                    timezone.utc
+                ).timestamp():
+                    return False
+        return True
+
+    def cleanup(self):
+        now = datetime.now(timezone.utc).timestamp()
+        valid_entries = []
+
+        with open(self.filepath, "r", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader, None)
+
+            for row in reader:
+                if len(row) < 2:
+                    continue
+
+                try:
+                    if float(row[1]) > now:
+                        valid_entries.append(row)
+                except ValueError:
+                    continue
+
+        with open(self.filepath, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["token", "expires_at"])
+            writer.writerows(valid_entries)
 
 
 def create_token(payload):

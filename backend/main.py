@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials
 from typing import Annotated
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -12,7 +13,7 @@ from sql.validation import CalendarImportRequest
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from sql.database import GetCalendarObjectsByMonth
 from ics_import import fetch_ics, parse_ics_events
-from auth import validate_token
+from auth import validate_token, tokenBlacklist, security
 from download import buildcsv
 # from backend.eventscrapper import fetch_all_events
 from eventscrapper import fetch_all_events
@@ -114,3 +115,8 @@ async def updateCalendarObjectByIdHandler(object_id: int, item: CalendarObjectVa
 async def deleteCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
     return deleteCalendarObjectById(owner.id, object_id, db)
+
+@app.post("/tokenblacklist", status_code=status.HTTP_200_OK)
+async def tokenBlacklistHandler(credentials: HTTPAuthorizationCredentials = Depends(security),payload: dict = Depends(validate_token)):
+    token = credentials.credentials
+    return tokenBlacklist().add(token, payload)

@@ -3,6 +3,7 @@
 # we gitignore the atlas database to prevent pulling errors from GitHub + prevent keeping test entries in the database
 .env
 niner_atlasDB.db
+token_blacklist.csv
 
 # Python bytecode cache — regenerated automatically, safe to delete.
 # (Backend README already calls this out as something to avoid committing.)
