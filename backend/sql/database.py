@@ -14,6 +14,9 @@ from sql.security import hash_password, verify_password
 from auth import create_token, validate_token
 from eventscrapper import fetch_all_events
 
+from eventlocation import getCoordinates
+import time
+
 DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')
 DATABASE_URL = f"sqlite:///{os.path.join(os.path.dirname(os.path.abspath(__file__)), 'niner_atlasDB.db')}"
 engine = create_engine(DATABASE_URL);
@@ -110,15 +113,21 @@ def CreateCalendarObject(owner_id: int, item: CalendarObjectValidation, db: Sess
     if owner is None:
         raise HTTPException(status_code=404, detail="User not found")
 
+    lat, lon = getCoordinates(item.place)
+    
+
     new_object = sql.models.Calendar_Object(
         name=item.name,
         start_time=item.start_time,
         end_time=item.end_time,
         place=item.place,
+        latitude=lat,
+        longitude=lon,
         info=item.info,
         type=item.type,
         owner_id=owner_id
     )
+    time.sleep(1)
 
     db.add(new_object)
     db.commit()

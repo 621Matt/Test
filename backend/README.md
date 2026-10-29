@@ -10,7 +10,7 @@
 * Requests
 
 ```
-pip install fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests
+pip install fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests geopy
 ```
 
 # VSCode Steps

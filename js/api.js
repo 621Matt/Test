@@ -38,7 +38,6 @@ const API = {
     //temp fix just map to correct key names
     const rawEvents = await response.json();
 
-    // Add end so that user can enter it in form, gotta update models
     const formattedEvents = rawEvents.map((item) => ({
       id: item.id,
       title: item.name,
@@ -46,6 +45,8 @@ const API = {
       end: item.end_time,
       extendedProps: {
         place: item.place,
+        lat: item.latitude,
+        long: item.longitude,
         info: item.info,
         type: item.type,
       },

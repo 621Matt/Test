@@ -17,6 +17,8 @@ class CalendarObjectValidation(BaseModel):
     start_time: datetime
     end_time: datetime
     place: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
     info: str
     type: str
 

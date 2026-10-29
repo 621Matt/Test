@@ -8,10 +8,15 @@ function getEventTypes(event) {
 }
 
 function getEventTime(event) {
+    if (!event) return null; 
     const startTime = event.start_time || event.start_date;
     const endTime = event.end_time;
+
     if (!startTime) return null;
-    return [startTime.slice(0, 16), endTime.slice(0, 16)];
+
+    const formattedStart = startTime.slice(0, 16);
+    const formattedEnd = endTime ? endTime.slice(0, 16) : null;
+    return [formattedStart, formattedEnd];
 }
 
 function getExperienceLabel(experience) {

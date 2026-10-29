@@ -1,5 +1,5 @@
 from sql.database import Base
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
@@ -21,6 +21,10 @@ class Calendar_Object(Base):
     start_time = Column(DateTime, index=True)
     end_time = Column(DateTime, index=True)
     place = Column(String(50), index=True, nullable=True)
+
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
+
     info = Column(String(255), nullable=False)
     type = Column(String(25), index=True)
 
