@@ -39,6 +39,7 @@ function startRoute(destLat, destLong) {
         styles: [{ color: "#00703c", weight: 5, opacity: 0.8 }],
       },
       draggableWaypoints: false,
+      addWaypoints: false,
       collapsible: true,
     }).addTo(map);
   });
