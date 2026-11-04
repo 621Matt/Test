@@ -196,8 +196,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const eventData = {
       name: rawData.name?.trim(),
       start_time: rawData.start,
-      end_time: rawData.end,
-      place: rawData.place?.trim() || null,
+      end_time: rawData.end || rawData.start,
+      place: rawData.place?.trim() || "None",
       info: rawData.info?.trim() || "No description provided",
       type: rawData.type || "Event",
     };
