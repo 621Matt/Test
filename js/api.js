@@ -116,10 +116,13 @@ const API = {
       end: item.end_time,
       extendedProps: {
         place: item.place,
+        lat: item.latitude,
+        long: item.longitude,
         info: item.info,
         type: item.type,
       },
     };
+
 
     return formattedUpdatedEvent;
   },

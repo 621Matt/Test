@@ -168,10 +168,15 @@ def updateCalendarObjectById(owner_id: int, object_id: int, item: CalendarObject
     if not result:
         raise HTTPException(status_code=404, detail="Calendar object not found")
 
+    if item.place and item.place != result.place:
+        lat, lon = getCoordinates(item.place)
+        result.latitude = lat
+        result.longitude = lon
+        result.place = item.place
+
     result.name = item.name or result.name
     result.start_time = item.start_time or result.start_time
     result.end_time = item.end_time or result.end_time
-    result.place = item.place or result.place
     result.info = item.info or result.info
     result.type = item.type or result.type
 

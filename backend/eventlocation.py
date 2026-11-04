@@ -10,10 +10,18 @@ from geopy.geocoders import Nominatim
 geolocator = Nominatim(user_agent="NinerAtlas (atlas@gmail.com)")
 
 def getCoordinates(address):
-    if not address :
+    if not address:
         return None, None
+
+    cleanedAddress = address.strip().lower()
+    excludedVals = ["zoom", "virtual", "online", "location to be announced"]
+    if any(exc in cleanedAddress for exc in excludedVals):
+        return None, None
+    
     try:
-        location = geolocator.geocode(address)
+        query = address.strip()
+        query += ', Charlotte, NC'
+        location = geolocator.geocode(query)
         if location:
             return location.latitude, location.longitude
     except Exception as e:
