@@ -33,8 +33,8 @@ def getCoordinates(address):
 
         if cleanedAddress in building_aliases:
             query = building_aliases[cleanedAddress]
-        # else:
-        #     query = f"{address}, The University of North Carolina at Charlotte"
+        else:
+            query = f"{address.strip()}, Charlotte, NC"
         location = geolocator.geocode(query)
         if location:
             return location.latitude, location.longitude
