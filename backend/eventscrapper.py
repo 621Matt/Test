@@ -1,45 +1,3 @@
-# grab events 2 or 3 weeks out 
-# reason to prevent uncc website from crashing from to many requests
-
-
-
-
-# import json
-# import requests
-
-
-# def fetch_events_api():
-#     # Localist API endpoint for campus events
-#     url = "https://campusevents.charlotte.edu/api/2/events"
-
-#     # Send an HTTP GET request to the endpoint
-#     response = requests.get(url)
-
-#     if response.status_code == 200:
-#         data = response.json()
-#         events_list = data.get("events", [])
-
-#         print(f"Retrieved {len(events_list)} events:\n")
-
-#         for item in events_list:
-#             event = item.get("event", {})
-#             title = event.get("title")
-#             location = event.get("location_name", "Location not specified")
-#             start_date = event.get("first_date")
-#             event_url = event.get("localist_url")
-
-#             print(f" Event: {title}")
-#             print(f" Date: {start_date}")
-#             print(f" Location: {location}")
-#             print(f" Link: {event_url}")
-#             print("-" * 40)
-#     else:
-#         print(f"Failed to fetch data. Status code: {response.status_code}")
-
-
-# if __name__ == "__main__":
-#     fetch_events_api()
-
 import sys
 import requests
 
@@ -90,7 +48,7 @@ def fetch_all_events():
         event = item.get("event", {})
         event_id = event.get("id")
         title = event.get("title")
-        start_date = event.get("first_date")
+        # start_date = event.get("first_date")
         location = event.get("location_name")
         description = event.get("description_text")
         page_url = event.get("localist_url")
@@ -103,6 +61,7 @@ def fetch_all_events():
         
         start_time =  instances[0]["event_instance"]["start"] if instances else None
         end_time = instances[0]["event_instance"]["end"] if instances else None
+        start_date = start_time.split("T", 1)[0] #To fix incorrect start_date for recurring events
         
         events_dict[event_id] = {
             "title": title,
@@ -115,4 +74,6 @@ def fetch_all_events():
             "experience": experience,
             "event_type": event_type_name,
         }
+
+        print(title + "-----" + start_date + "------" + start_time)
     return events_dict

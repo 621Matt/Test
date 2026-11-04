@@ -5,6 +5,9 @@
 # add UNC charlotte, Charlotte, NC to vague inputs like Student Union or Fretwell 100
 # fix delay 
 
+# delay can be fixed with geopy rate limiter
+# improve address locator
+
 from geopy.geocoders import Nominatim
 
 geolocator = Nominatim(user_agent="NinerAtlas (atlas@gmail.com)")
@@ -19,8 +22,19 @@ def getCoordinates(address):
         return None, None
     
     try:
-        query = address.strip()
-        query += ', Charlotte, NC'
+        # Will need to add more shorthands aliases when needed
+        # 
+        building_aliases = {
+            "mebane": "Mebane Hall",
+            "atkins": "Atkins Library",
+            "cone": "Cone University Center",
+            "colvard": "Colvard Building"
+        }
+
+        if cleanedAddress in building_aliases:
+            query = building_aliases[cleanedAddress]
+        # else:
+        #     query = f"{address}, The University of North Carolina at Charlotte"
         location = geolocator.geocode(query)
         if location:
             return location.latitude, location.longitude

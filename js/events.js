@@ -192,13 +192,15 @@ function createEventCard(event, onHide) {
     //    const placeholderDate = Temporal.Now.plainDateTimeISO().toString(); 
        const dateValue = e.currentTarget.dataset.startTime;
        const dateValue2 = e.currentTarget.dataset.endTime;
-       console.log(dateValue);
-       console.log(dateValue2);
+       const cleanedEndTime = (dateValue2 !== "null" && dateValue2.trim() !== "") ? dateValue2 : null;
+    //    console.log(dateValue);
+    //    console.log(dateValue2);
+    //    console.log(cleanedEndTime)
 
        const event = {
             name: title.textContent,
             start_time: dateValue,
-            end_time: dateValue2,
+            end_time: cleanedEndTime,
             place: location.textContent,
             info: description.textContent || "No description",
             type: 'Event',
