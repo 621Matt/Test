@@ -25,3 +25,6 @@ class CalendarObjectValidation(BaseModel):
 class CalendarImportRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2048)
     client_timezone: str
+
+class CalendarFeedReloadRequest(BaseModel):
+    client_timezone: str

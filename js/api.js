@@ -74,6 +74,45 @@ const API = {
     return result;
   },
 
+  async getSyncedCanvasFeeds() {
+    const response = await fetch(`${API_BASE_URL}/calendar/feeds`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to check synced Canvas feeds: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+
+  async reloadCanvasFeeds() {
+    const response = await fetch(`${API_BASE_URL}/calendar/feeds/reload`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || `Failed to reload Canvas feeds: ${response.statusText}`);
+    }
+    return result;
+  },
+
+  async unsyncCanvasFeeds() {
+    const response = await fetch(`${API_BASE_URL}/calendar/feeds`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || `Failed to unsync Canvas feeds: ${response.statusText}`);
+    }
+    return result;
+  },
+
   async createEvent(eventData) {
     const response = await fetch(`${API_BASE_URL}/calendar`, {
       method: "POST",

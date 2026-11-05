@@ -49,6 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const importCalendarForm = document.getElementById("importCalendarForm");
   const importCalendarStatus = document.getElementById("importCalendarStatus");
   const cancelCalendarImport = document.getElementById("cancelCalendarImport");
+  const unsyncCalendarFeeds = document.getElementById("unsyncCalendarFeeds");
 
   const selectedEventInfo = document.getElementById("eventModal");
   const eventTitle = document.getElementById("eventTitle");
@@ -113,7 +114,6 @@ document.addEventListener("DOMContentLoaded", function () {
       importCalendarButton: {
         text: "Import Canvas Calendar",
         click: function () {
-          importCalendarStatus.textContent = "";
           importCalendarModal.showModal();
         },
       },
@@ -167,6 +167,16 @@ document.addEventListener("DOMContentLoaded", function () {
     importCalendarModal.close();
   });
 
+  unsyncCalendarFeeds.addEventListener("click", async () => {
+    try {
+      const result = await API.unsyncCanvasFeeds();
+      importCalendarStatus.textContent =
+        `Unsynced ${result.unsynced} Canvas feed(s). Previously imported events remain in your calendar.`;
+    } catch (error) {
+      importCalendarStatus.textContent = error.message;
+    }
+  });
+
   importCalendarForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const url = new FormData(importCalendarForm).get("url").trim();
@@ -177,12 +187,31 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const result = await API.importCanvasCalendar(url);
       importCalendarStatus.textContent =
-        `Imported ${result.imported} events; skipped ${result.skipped} duplicates.`;
+        `Imported ${result.imported} events; skipped ${result.skipped} duplicates. Feed saved for automatic reload.`;
       calendar.refetchEvents();
     } catch (error) {
       importCalendarStatus.textContent = error.message;
     }
   });
+
+  async function reloadSyncedCanvasFeeds() {
+    try {
+      const syncedFeeds = await API.getSyncedCanvasFeeds();
+      if (syncedFeeds.count > 0) {
+        importCalendarStatus.textContent = "Reloading synced Canvas feeds...";
+        const result = await API.reloadCanvasFeeds();
+        calendar.refetchEvents();
+        importCalendarStatus.textContent = result.failures.length
+          ? `Reloaded feeds with ${result.imported} new event(s); ${result.failures.length} feed(s) failed: ${result.failures.map((failure) => failure.detail).join(" ")}`
+          : `Reloaded ${result.feeds} Canvas feed(s); added ${result.imported} new event(s).`;
+      }
+    } catch (error) {
+      importCalendarStatus.textContent = `Could not reload synced Canvas feeds: ${error.message}`;
+      console.error("Canvas feed reload failed:", error);
+    }
+  }
+
+  reloadSyncedCanvasFeeds();
 
   eventForm.addEventListener("submit", async function (e) {
     e.preventDefault();

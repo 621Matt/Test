@@ -1,5 +1,5 @@
 from sql.database import Base
-from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
@@ -12,6 +12,7 @@ class Accounts(Base):
 
     # relationships
     calendar_objects = relationship("Calendar_Object", back_populates="owner",cascade="all, delete-orphan")
+    ics_urls = relationship("ICS_URL", back_populates="owner", cascade="all, delete-orphan")
 
 
 class Calendar_Object(Base):
@@ -30,3 +31,24 @@ class Calendar_Object(Base):
 
     owner_id = Column(Integer, ForeignKey("users.id"))
     owner = relationship("Accounts", back_populates="calendar_objects")
+
+class ICS_URL(Base):
+    __tablename__ = "ics_urls"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), index=True)
+    url = Column(String(2048), index=True, nullable=False)
+
+    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner = relationship("Accounts", back_populates="ics_urls")
+
+
+class DeletedCalendarEvent(Base):
+    __tablename__ = "deleted_calendar_events"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "name", "start_time", name="uq_deleted_calendar_event"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), nullable=False)
+    start_time = Column(DateTime, nullable=False)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)

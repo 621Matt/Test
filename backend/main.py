@@ -3,13 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials
 from typing import Annotated
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import select, delete
 
 # imports from py files
 import sql.models
-from sql.database import engine, get_db, Base, db_dependency
+from sql.database import engine, get_db, Base, db_dependency, ensure_calendar_location_columns
 from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
-from sql.validation import CalendarImportRequest
+from sql.validation import CalendarImportRequest, CalendarFeedReloadRequest
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from sql.database import GetCalendarObjectsByMonth
 from ics_import import fetch_ics, parse_ics_events
@@ -21,6 +21,7 @@ from eventscrapper import fetch_all_events
 
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
+ensure_calendar_location_columns()
 
 # Without this, the browser blocks every fetch() call from the frontend
 # (different port = different origin) even though the request itself
@@ -62,23 +63,77 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
 def ImportCanvasCalendarHandler(request: CalendarImportRequest, db: db_dependency, payload: dict = Depends(validate_token)):
     """Import a user's Canvas ICS feed into their existing calendar objects."""
     owner = FindUser(payload.get('sub'), db)
-    event_data = parse_ics_events(fetch_ics(request.url), request.client_timezone)
+    return ImportCanvasFeed(owner.id, request.url, request.client_timezone, db)
 
-    # Canvas feeds may include events on every import. Name + start is the
-    # current model's simplest stable key because it has no external event ID.
-    existing_events = GetCalendarObjectsByUser(owner.id, db)
+
+def ImportCanvasFeed(owner_id: int, url: str, client_timezone: str, db: Session):
+    event_data = parse_ics_events(fetch_ics(url), client_timezone)
+    existing_events = GetCalendarObjectsByUser(owner_id, db)
     existing_keys = {(item.name, item.start_time) for item in existing_events}
+    deleted_events = db.execute(
+        select(sql.models.DeletedCalendarEvent.name, sql.models.DeletedCalendarEvent.start_time)
+        .where(sql.models.DeletedCalendarEvent.owner_id == owner_id)
+    ).all()
+    deleted_keys = set(deleted_events)
     new_events = []
     for event in event_data:
         key = (event["name"], event["start_time"])
-        if key in existing_keys:
+        if key in existing_keys or key in deleted_keys:
             continue
         existing_keys.add(key)
-        new_events.append(sql.models.Calendar_Object(**event, owner_id=owner.id))
+        new_events.append(sql.models.Calendar_Object(**event, owner_id=owner_id))
 
     db.add_all(new_events)
+    existing_feed = db.execute(
+        select(sql.models.ICS_URL).where(
+            sql.models.ICS_URL.owner_id == owner_id,
+            sql.models.ICS_URL.url == url,
+        )
+    ).scalar_one_or_none()
+    if existing_feed is None:
+        db.add(sql.models.ICS_URL(name="Canvas Calendar", url=url, owner_id=owner_id))
     db.commit()
     return {"imported": len(new_events), "skipped": len(event_data) - len(new_events)}
+
+
+@app.get('/calendar/feeds', status_code=status.HTTP_200_OK)
+async def GetCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    feeds = db.execute(
+        select(sql.models.ICS_URL.id).where(sql.models.ICS_URL.owner_id == owner.id)
+    ).all()
+    return {"count": len(feeds)}
+
+
+@app.post('/calendar/feeds/reload', status_code=status.HTTP_200_OK)
+def ReloadCanvasFeedsHandler(request: CalendarFeedReloadRequest, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    feeds = db.execute(
+        select(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id)
+    ).scalars().all()
+    totals = {"feeds": len(feeds), "imported": 0, "skipped": 0, "failures": []}
+
+    for feed in feeds:
+        try:
+            result = ImportCanvasFeed(owner.id, feed.url, request.client_timezone, db)
+            totals["imported"] += result["imported"]
+            totals["skipped"] += result["skipped"]
+        except HTTPException as error:
+            db.rollback()
+            totals["failures"].append({"feed_id": feed.id, "detail": error.detail})
+
+    return totals
+
+
+@app.delete('/calendar/feeds', status_code=status.HTTP_200_OK)
+async def UnsyncCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    result = db.execute(
+        delete(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id)
+    )
+    db.commit()
+    return {"unsynced": result.rowcount}
+
 
 @app.get('/calendar', status_code=status.HTTP_200_OK)
 async def GetCalendarObjectsByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):

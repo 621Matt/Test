@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, select, delete
+from sqlalchemy import create_engine, inspect, select, delete, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 import os
@@ -25,6 +25,20 @@ engine = create_engine(DATABASE_URL);
 Local_session = sessionmaker(bind=engine, autoflush=False)
 
 Base = declarative_base()
+
+
+def ensure_calendar_location_columns():
+    """Add nullable location fields to calendar tables created by older versions."""
+    existing_columns = {
+        column["name"] for column in inspect(engine).get_columns("calendar_objects")
+    }
+
+    with engine.begin() as connection:
+        for column_name in ("latitude", "longitude"):
+            if column_name not in existing_columns:
+                connection.execute(
+                    text(f"ALTER TABLE calendar_objects ADD COLUMN {column_name} FLOAT")
+                )
 
 
 def get_db():
@@ -190,6 +204,23 @@ def deleteCalendarObjectById(owner_id: int, object_id: int, db: Session):
     result = db.execute(query).scalar_one_or_none()
     if not result:
         raise HTTPException(status_code=404, detail="Calendar object not found")
+
+    if result.name and result.start_time:
+        deleted_event_query = select(sql.models.DeletedCalendarEvent).where(
+            sql.models.DeletedCalendarEvent.owner_id == owner_id,
+            sql.models.DeletedCalendarEvent.name == result.name,
+            sql.models.DeletedCalendarEvent.start_time == result.start_time,
+        )
+        deleted_event = db.execute(deleted_event_query).scalar_one_or_none()
+        if deleted_event is None:
+            db.add(
+                sql.models.DeletedCalendarEvent(
+                    owner_id=owner_id,
+                    name=result.name,
+                    start_time=result.start_time,
+                )
+            )
+
     db.delete(result)
     db.commit()
     return result.name

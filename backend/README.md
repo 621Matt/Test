@@ -28,8 +28,14 @@ After you've installed everything, simply launch a terminal in VSCode and run ``
 The browser sends the feed URL and its IANA timezone to the authenticated
 `POST /calendar/import` endpoint. The backend downloads the feed (so the
 browser does not need direct Canvas access), parses its `VEVENT`s, and saves
-them as the signed-in user's existing `Calendar_Object` records. No additional
-database table or migration is required.
+them as the signed-in user's existing `Calendar_Object` records. Successfully
+imported feed URLs are also saved per user. On calendar page load, saved feeds
+are reloaded and newly added events appear automatically. Use **Unsync Feeds**
+in the import dialog to stop future reloads; this does not remove events that
+were already imported.
+- Deleting a calendar event records its name and start time for that user.
+  Future Canvas imports skip matching events so they are not restored on the
+  next calendar page load.
 
 - Times with `TZID` or UTC (`Z`) are converted to the browser timezone. All-day
   dates remain local dates. This follows the existing model's naive
