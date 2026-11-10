@@ -62,18 +62,27 @@ class tokenBlacklist:
         return {"message": "Token has been blacklisted"}
 
     def validate(self, token: str) -> bool:
-        self.cleanup()
+        now = datetime.now(timezone.utc).timestamp()
+
         with open(self.filepath, "r", newline="") as f:
             reader = csv.reader(f)
             next(reader, None)
+
             for row in reader:
                 if len(row) < 2:
                     continue
+
                 stored_token, expires_at = row[0], row[1]
-                if stored_token == token and float(expires_at) > datetime.now(
-                    timezone.utc
-                ).timestamp():
+
+                try:
+                    expires_at = float(expires_at)
+                except ValueError:
+                    continue
+
+            # Only reject tokens that are actively blacklisted.
+                if stored_token == token and expires_at > now:
                     return False
+
         return True
 
     def cleanup(self):
@@ -99,6 +108,7 @@ class tokenBlacklist:
             writer.writerow(["token", "expires_at"])
             writer.writerows(valid_entries)
 
+blacklist = tokenBlacklist()
 
 def create_token(payload):
     token_payload = {
@@ -116,9 +126,16 @@ def validate_token(credentials: HTTPAuthorizationCredentials = Depends(security)
     token = credentials.credentials
     key = key_handler()
     try:
-        payload = jwt.decode(token, key, algorithms=['HS256'])
+        payload = jwt.decode(token,key,algorithms=['HS256'])
+        # Check if token has been revoked.
+        if not blacklist.validate(token):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token has been revoked"
+            )
         return payload
+
     except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Token has expired')
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Token has expired")
     except jwt.InvalidTokenError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid token')
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,etail="Invalid token")
