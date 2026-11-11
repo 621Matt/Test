@@ -4,6 +4,7 @@
 .env
 niner_atlasDB.db
 token_blacklist.csv
+.venv/
 
 # Python bytecode cache — regenerated automatically, safe to delete.
 # (Backend README already calls this out as something to avoid committing.)

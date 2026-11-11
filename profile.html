@@ -101,6 +101,8 @@
                 <footer class="profile-card__footer">
                     <p>Signed in on this browser</p>
                     <button class="profile-signout" id="profile-signout" type="button">Sign out</button>
+                    <button id="downloadCsvBtn" class="profile-button profile-button--secondary" data-table="calendar_objects">Download CSV</button>
+                    <p id="csvStatus"></p>
                 </footer>
             </div>
         </section>
@@ -223,6 +225,45 @@
                 window.location.href = "index.html";
             });
         });
+        // CSV download button
+        document.addEventListener("DOMContentLoaded", () => {
+            const csvButton = document.getElementById("downloadCsvBtn");
+            const csvStatus = document.getElementById("csvStatus");
+
+            csvButton.addEventListener("click", async () => {
+                csvButton.disabled = true;
+                csvStatus.textContent = "Preparing your CSV...";
+
+            try {
+                const token = localStorage.getItem("authToken");
+
+                const response = await fetch("http://127.0.0.1:8000/calendar/export", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Server responded with " + response.status);
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "Calendar.csv";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                URL.revokeObjectURL(url);
+                csvStatus.textContent = "Download started.";
+            } catch (error) {
+                csvStatus.textContent = "Download failed: " + error.message;
+            } finally {
+                csvButton.disabled = false;
+            }
+        });
+    });        
     </script>
 
 </body>
