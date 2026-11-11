@@ -14,6 +14,14 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(map);
 
+//Reset View
+L.control.resetView({
+        position: "topleft",
+        title: "Reset view",
+        latlng: L.latLng([35.3064, -80.7341]),
+        zoom: 15,
+    }).addTo(map);
+
 let route = null;
 
 // Gives directions to event based on user's current location
@@ -44,6 +52,8 @@ function startRoute(destLat, destLong) {
     }).addTo(map);
   });
 
+  document.getElementById('routing-container').appendChild(routingControl.getContainer());
+
   map.once("locationerror", function (e) {
     if (loader) loader.style.display = "none";
     alert(e.message);
@@ -65,7 +75,7 @@ async function getEvents() {
       const lat = event.extendedProps?.lat;
       const long = event.extendedProps?.long;
 
-      console.log(event)
+      console.log(event);
 
       if (
         place &&
@@ -76,7 +86,6 @@ async function getEvents() {
         filteredEvents.push([
           unfilteredEvents[i].title,
           unfilteredEvents[i].start,
-          unfilteredEvents[i].end,
           unfilteredEvents[i].extendedProps.place,
           unfilteredEvents[i].extendedProps.lat,
           unfilteredEvents[i].extendedProps.long,
@@ -87,38 +96,30 @@ async function getEvents() {
     for (let i = 0; i < filteredEvents.length; i++) {
       // console.log(filteredEvents[i]);
       // Making event markers for map
-      const lat = filteredEvents[i][4];
-      const long = filteredEvents[i][5];
-      let marker = L.marker([filteredEvents[i][4], filteredEvents[i][5]]).addTo(
-        map,
-      );
-      marker.bindPopup(
-        `<h1>Name: ${filteredEvents[i][0]}</h1>` +
-          `<p>Date: ${filteredEvents[i][1]}-${filteredEvents[i][2]}</p>` +
-          `<p>Location: ${filteredEvents[i][3]} </p>` +
-          `<button type="button" onclick="startRoute(${lat}, ${long})">Get Directions!</button>`,
-      );
+      const lat = filteredEvents[i][3];
+      const long = filteredEvents[i][4];
+      const formattedTime = new Date(filteredEvents[i][1]).toDateString()
+      const markerInfo = document.createElement("div");
+      markerInfo.className = "marker-info";
+      markerInfo.innerHTML =
+        `<h1>${filteredEvents[i][0]}</h1>` +
+        `<p>Date: ${formattedTime}</p>` +
+        `<p>Location: ${filteredEvents[i][2]} </p>` +
+        `<button type="button" onclick="startRoute(${lat}, ${long})">Get Directions!</button>`;
+
+      let marker = L.marker([lat, long]).addTo(map);
+      marker.bindPopup(markerInfo);
       markersLayer.addLayer(marker);
       // console.log(filteredEvents[i])
 
       // Making sidebar cards
       const card = document.createElement("div");
       card.className = "event-card";
-      card.style.cssText =
-        "background: #f8f9fa; border: 1px solid #00703c; border-left: 4px solid #00703c; padding: 12px; margin-bottom: 12px; border-radius: 6px; cursor: pointer; transition: background 0.2s;";
       card.innerHTML =
-        `<h4 style="margin: 0 0 4px 0; font-size: 1rem; color: #333;">${filteredEvents[i][0]}</h1>` +
-        // `<p>Date: ${filteredEvents[i][1].replace("T", " ")}</p>` +
-        `<p style="margin: 0 0 4px 0; font-size: 0.85rem; color: #666;">Location: ${filteredEvents[i][3]} </p>` +
-        `<button style="margin: 0 0 4px 0; font-size: 0.85rem; color: #666;" type="button" onclick="startRoute(${lat}, ${long})">Get Directions!</button>`;
-      
-      //Css hover effects
-      card.addEventListener("mouseenter", () => {
-        card.style.background = "#b6b8bb";
-      });
-      card.addEventListener("mouseleave", () => {
-        card.style.background = "#f8f9fa";
-      });
+        `<h4>${filteredEvents[i][0]}</h1>` +
+        `<p>Date: ${formattedTime} </p>` +
+        `<p>Location: ${filteredEvents[i][2]} </p>` +
+        `<button type="button" onclick="startRoute(${lat}, ${long})">Get Directions!</button>`;
 
       //Zoom to map event
       card.addEventListener("click", () => {
