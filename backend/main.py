@@ -4,9 +4,6 @@ from fastapi.security import HTTPAuthorizationCredentials
 from typing import Annotated
 from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
-from sqlalchemy import select
-from datetime import datetime
-import logging
 
 # imports from py files
 import sql.models
@@ -15,9 +12,8 @@ from sql.validation import AccountValidation, LoginRequest, CalendarObjectValida
 from sql.validation import CalendarImportRequest, CalendarFeedReloadRequest
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from sql.database import GetCalendarObjectsByMonth
-from notifications import sendEmail
 from ics_import import fetch_ics, parse_ics_events
-from auth import validate_token, tokenBlacklist, security, blacklist
+from auth import validate_token, tokenBlacklist, security
 from download import buildcsv
 # from backend.eventscrapper import fetch_all_events
 from eventscrapper import fetch_all_events
@@ -178,39 +174,4 @@ async def deleteCalendarObjectByIdHandler(object_id: int, db: db_dependency, pay
 @app.post("/tokenblacklist", status_code=status.HTTP_200_OK)
 async def tokenBlacklistHandler(credentials: HTTPAuthorizationCredentials = Depends(security),payload: dict = Depends(validate_token)):
     token = credentials.credentials
-    return blacklist.add(token, payload)
-
-@app.post("/email-upcoming-events", status_code=status.HTTP_200_OK)
-async def sendEmailHandler(db: db_dependency, payload: dict = Depends(validate_token)):
-    owner = FindUser(payload.get("sub"), db)
-
-    now = datetime.now()
-    upcoming_events = (
-        db.query(sql.models.Calendar_Object)
-        .filter(
-            sql.models.Calendar_Object.owner_id == owner.id,
-            sql.models.Calendar_Object.start_time >= now
-        )
-        .order_by(
-            sql.models.Calendar_Object.start_time.asc()
-        )
-        .limit(10)
-        .all()
-    )
-
-    try:
-        await sendEmail(owner, upcoming_events)
-
-    except Exception:
-        logging.exception("Email notification failed")
-
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to send email."
-        )
-
-    return {
-        "message": "Email sent successfully!",
-        "username": owner.username,
-        "events_included": len(upcoming_events)
-    }
+    return tokenBlacklist().add(token, payload)

@@ -18,7 +18,6 @@ __pycache__/
 backend/Lib/
 backend/Scripts/
 backend/pyvenv.cfg
-backend/.env
 
 # Windows Explorer / shortcut metadata
 Thumbs.db

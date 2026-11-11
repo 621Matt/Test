@@ -7,11 +7,10 @@
 
 # delay can be fixed with geopy rate limiter
 # improve address locator
+
 from geopy.geocoders import Nominatim
-from geopy.extra.rate_limiter import RateLimiter
 
 geolocator = Nominatim(user_agent="NinerAtlas (atlas@gmail.com)")
-geocode = RateLimiter(geolocator.geocode, min_delay_seconds=1.0)
 
 def getCoordinates(address):
     if not address:
@@ -24,31 +23,19 @@ def getCoordinates(address):
     
     try:
         # Will need to add more shorthands aliases when needed
+        # 
         building_aliases = {
             "mebane": "Mebane Hall",
-            "chhs" : "College of Health and Human Services",
             "atkins": "Atkins Library",
             "cone": "Cone University Center",
-            "colvard": "Colvard Building",
-            "woodward": "Woodward Hall"
+            "colvard": "Colvard Building"
         }
 
-        building = next(
-            (
-                name
-                for alias, name in building_aliases.items()
-                if alias in cleanedAddress
-            ),
-            None
-        )
-
-        if building:
-            query = f"{building}, UNC Charlotte, Charlotte, NC"
+        if cleanedAddress in building_aliases:
+            query = building_aliases[cleanedAddress]
         else:
             query = f"{address.strip()}, Charlotte, NC"
-
-
-        location = geocode(query)
+        location = geolocator.geocode(query)
         if location:
             return location.latitude, location.longitude
     except Exception as e:

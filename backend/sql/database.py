@@ -129,6 +129,7 @@ def CreateCalendarObject(owner_id: int, item: CalendarObjectValidation, db: Sess
 
     lat, lon = getCoordinates(item.place)
     
+
     new_object = sql.models.Calendar_Object(
         name=item.name,
         start_time=item.start_time,
@@ -140,6 +141,7 @@ def CreateCalendarObject(owner_id: int, item: CalendarObjectValidation, db: Sess
         type=item.type,
         owner_id=owner_id
     )
+    time.sleep(1)
 
     db.add(new_object)
     db.commit()

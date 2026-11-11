@@ -39,8 +39,6 @@ function formatLocal12Hour(dateInput) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  console.count("CALENDAR PAGE INITIALIZED");
-  console.trace("Calendar initialization source");
   const calendarDIV = document.getElementById("calendar");
 
   const eventCreationModal = document.getElementById("myModal");
@@ -81,7 +79,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // },
 
     events: async function (info, successCallback, failureCallback) {
-      console.count("FULLCALENDAR FETCH TRIGGERED");
       try {
         const events = await API.fetchEvents();
         successCallback(events);
@@ -194,7 +191,6 @@ document.addEventListener("DOMContentLoaded", function () {
       calendar.refetchEvents();
     } catch (error) {
       importCalendarStatus.textContent = error.message;
-      console.count("CANVAS FEED RELOAD CHECK");
     }
   });
 
