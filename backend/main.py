@@ -1,63 +1,31 @@
-from contextlib import asynccontextmanager
-from datetime import datetime, timezone
-import os
-
 from fastapi import FastAPI, Depends, HTTPException, status, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials
+from typing import Annotated
+from sqlalchemy.orm import Session
+from sqlalchemy import select, delete
+from sqlalchemy import select
+from datetime import datetime
+import logging
 
 # imports from py files
-from sql.database import db_dependency
-from sql.validation import (
-    AccountValidation,
-    CalendarObjectValidation,
-    EmailVerificationRequest,
-    LoginRequest,
-    NotificationPreferenceUpdate,
-)
-from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById, serialize_calendar_object
+import sql.models
+from sql.database import engine, get_db, Base, db_dependency, ensure_calendar_location_columns
+from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
+from sql.validation import CalendarImportRequest, CalendarFeedReloadRequest
+from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from sql.database import GetCalendarObjectsByMonth
-from auth import validate_token
+from notifications import sendEmail
+from ics_import import fetch_ics, parse_ics_events
+from auth import validate_token, tokenBlacklist, security, blacklist
 from download import buildcsv
 # from backend.eventscrapper import fetch_all_events
 from eventscrapper import fetch_all_events
-from notifications import (
-    encrypt_webhook,
-    get_or_create_preference,
-    preference_response,
-    process_due_notifications,
-    request_email_verification,
-    send_test_notification,
-    utc_now,
-    verify_email_token,
-)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    scheduler = None
-    if os.environ.get("NOTIFICATIONS_ENABLED", "false").lower() in {"1", "true", "yes"}:
-        from apscheduler.schedulers.asyncio import AsyncIOScheduler
-
-        scheduler = AsyncIOScheduler(timezone=timezone.utc)
-        scheduler.add_job(
-            process_due_notifications,
-            "interval",
-            minutes=1,
-            id="daily-notification-dispatch",
-            max_instances=1,
-            coalesce=True,
-            misfire_grace_time=60,
-            next_run_time=datetime.now(timezone.utc),
-        )
-        scheduler.start()
-    try:
-        yield
-    finally:
-        if scheduler is not None:
-            scheduler.shutdown(wait=False)
-
-
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
+Base.metadata.create_all(bind=engine)
+ensure_calendar_location_columns()
 
 # Without this, the browser blocks every fetch() call from the frontend
 # (different port = different origin) even though the request itself
@@ -81,13 +49,9 @@ async def CreateAccountHandler(user: AccountValidation, db: db_dependency):
 async def FindUserHandler(username: str, db: db_dependency):
     return FindUser(username, db)
 
-@app.get('/profile/me', status_code=status.HTTP_200_OK)
-async def GetMyProfileHandler(db: db_dependency, payload: dict = Depends(validate_token)):
-    username = payload.get('sub')
-    return GetProfile(username, db, payload)
-
 @app.get('/profile/{username}', status_code=status.HTTP_200_OK)
-async def GetProfileHandler(username: str, db: db_dependency, payload: dict = Depends(validate_token)):
+async def GetProfileHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    username = payload.get('sub')
     return GetProfile(username, db, payload)
     
 @app.post('/login', status_code=status.HTTP_200_OK)
@@ -99,10 +63,86 @@ async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dep
     owner = FindUser(payload.get('sub'), db)
     return CreateCalendarObject(owner.id, item, db)
 
+@app.post('/calendar/import', status_code=status.HTTP_200_OK)
+def ImportCanvasCalendarHandler(request: CalendarImportRequest, db: db_dependency, payload: dict = Depends(validate_token)):
+    """Import a user's Canvas ICS feed into their existing calendar objects."""
+    owner = FindUser(payload.get('sub'), db)
+    return ImportCanvasFeed(owner.id, request.url, request.client_timezone, db)
+
+
+def ImportCanvasFeed(owner_id: int, url: str, client_timezone: str, db: Session):
+    event_data = parse_ics_events(fetch_ics(url), client_timezone)
+    existing_events = GetCalendarObjectsByUser(owner_id, db)
+    existing_keys = {(item.name, item.start_time) for item in existing_events}
+    deleted_events = db.execute(
+        select(sql.models.DeletedCalendarEvent.name, sql.models.DeletedCalendarEvent.start_time)
+        .where(sql.models.DeletedCalendarEvent.owner_id == owner_id)
+    ).all()
+    deleted_keys = set(deleted_events)
+    new_events = []
+    for event in event_data:
+        key = (event["name"], event["start_time"])
+        if key in existing_keys or key in deleted_keys:
+            continue
+        existing_keys.add(key)
+        new_events.append(sql.models.Calendar_Object(**event, owner_id=owner_id))
+
+    db.add_all(new_events)
+    existing_feed = db.execute(
+        select(sql.models.ICS_URL).where(
+            sql.models.ICS_URL.owner_id == owner_id,
+            sql.models.ICS_URL.url == url,
+        )
+    ).scalar_one_or_none()
+    if existing_feed is None:
+        db.add(sql.models.ICS_URL(name="Canvas Calendar", url=url, owner_id=owner_id))
+    db.commit()
+    return {"imported": len(new_events), "skipped": len(event_data) - len(new_events)}
+
+
+@app.get('/calendar/feeds', status_code=status.HTTP_200_OK)
+async def GetCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    feeds = db.execute(
+        select(sql.models.ICS_URL.id).where(sql.models.ICS_URL.owner_id == owner.id)
+    ).all()
+    return {"count": len(feeds)}
+
+
+@app.post('/calendar/feeds/reload', status_code=status.HTTP_200_OK)
+def ReloadCanvasFeedsHandler(request: CalendarFeedReloadRequest, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    feeds = db.execute(
+        select(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id)
+    ).scalars().all()
+    totals = {"feeds": len(feeds), "imported": 0, "skipped": 0, "failures": []}
+
+    for feed in feeds:
+        try:
+            result = ImportCanvasFeed(owner.id, feed.url, request.client_timezone, db)
+            totals["imported"] += result["imported"]
+            totals["skipped"] += result["skipped"]
+        except HTTPException as error:
+            db.rollback()
+            totals["failures"].append({"feed_id": feed.id, "detail": error.detail})
+
+    return totals
+
+
+@app.delete('/calendar/feeds', status_code=status.HTTP_200_OK)
+async def UnsyncCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    result = db.execute(
+        delete(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id)
+    )
+    db.commit()
+    return {"unsynced": result.rowcount}
+
+
 @app.get('/calendar', status_code=status.HTTP_200_OK)
 async def GetCalendarObjectsByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
-    return [serialize_calendar_object(item) for item in GetCalendarObjectsByUser(owner.id, db)]
+    return GetCalendarObjectsByUser(owner.id, db)
 
 @app.get('/calendar/export', status_code=status.HTTP_200_OK)
 async def GetMyCalendarObjectsByMonthHandler(db: db_dependency, payload: dict = Depends(validate_token)):
@@ -118,7 +158,7 @@ async def GetCalendarObjectByIdHandler(object_id: int, db: db_dependency, payloa
     
     if calendar_object.owner_id != owner.id:
         raise HTTPException(status_code=403, detail="Access denied!")
-    return serialize_calendar_object(calendar_object)
+    return calendar_object
 
 @app.get('/api/events', status_code=status.HTTP_200_OK)
 async def GetEvents():
@@ -133,78 +173,44 @@ async def updateCalendarObjectByIdHandler(object_id: int, item: CalendarObjectVa
 @app.delete('/calendar/{object_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def deleteCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
-    deleteCalendarObjectById(owner.id, object_id, db)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return deleteCalendarObjectById(owner.id, object_id, db)
 
+@app.post("/tokenblacklist", status_code=status.HTTP_200_OK)
+async def tokenBlacklistHandler(credentials: HTTPAuthorizationCredentials = Depends(security),payload: dict = Depends(validate_token)):
+    token = credentials.credentials
+    return blacklist.add(token, payload)
 
-@app.get('/notifications/preferences', status_code=status.HTTP_200_OK)
-async def GetNotificationPreferencesHandler(db: db_dependency, payload: dict = Depends(validate_token)):
-    owner = FindUser(payload.get('sub'), db)
-    return preference_response(get_or_create_preference(db, owner.id))
+@app.post("/email-upcoming-events", status_code=status.HTTP_200_OK)
+async def sendEmailHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get("sub"), db)
 
+    now = datetime.now()
+    upcoming_events = (
+        db.query(sql.models.Calendar_Object)
+        .filter(
+            sql.models.Calendar_Object.owner_id == owner.id,
+            sql.models.Calendar_Object.start_time >= now
+        )
+        .order_by(
+            sql.models.Calendar_Object.start_time.asc()
+        )
+        .limit(10)
+        .all()
+    )
 
-@app.put('/notifications/preferences', status_code=status.HTTP_200_OK)
-async def UpdateNotificationPreferencesHandler(
-    item: NotificationPreferenceUpdate,
-    db: db_dependency,
-    payload: dict = Depends(validate_token),
-):
-    owner = FindUser(payload.get('sub'), db)
-    preference = get_or_create_preference(db, owner.id)
-
-    if item.email_enabled and preference.email_verified_at is None:
-        raise HTTPException(status_code=409, detail="Verify your email before enabling email notifications")
-
-    if item.clear_discord_webhook:
-        preference.discord_webhook_encrypted = None
-    if item.discord_webhook_url:
-        preference.discord_webhook_encrypted = encrypt_webhook(item.discord_webhook_url)
-    if item.discord_enabled and not preference.discord_webhook_encrypted:
-        raise HTTPException(status_code=409, detail="Add a Discord webhook before enabling Discord notifications")
-
-    preference.email_enabled = item.email_enabled
-    preference.discord_enabled = item.discord_enabled
-    preference.digest_time = item.digest_time
-    preference.timezone = item.timezone
-    preference.updated_at = utc_now()
-    db.commit()
-    db.refresh(preference)
-    return preference_response(preference)
-
-
-@app.post('/notifications/email/verification', status_code=status.HTTP_202_ACCEPTED)
-async def RequestEmailVerificationHandler(db: db_dependency, payload: dict = Depends(validate_token)):
-    owner = FindUser(payload.get('sub'), db)
-    preference = get_or_create_preference(db, owner.id)
-    if preference.email_verified_at is not None:
-        return {"message": "Email is already verified"}
     try:
-        request_email_verification(db, owner)
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(status_code=503, detail="Verification email could not be sent") from error
-    return {"message": "Verification email sent"}
+        await sendEmail(owner, upcoming_events)
 
+    except Exception:
+        logging.exception("Email notification failed")
 
-@app.post('/notifications/email/verify', status_code=status.HTTP_200_OK)
-async def VerifyEmailHandler(item: EmailVerificationRequest, db: db_dependency):
-    verify_email_token(db, item.token)
-    return {"message": "Email verified"}
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to send email."
+        )
 
-
-@app.post('/notifications/test/{channel}', status_code=status.HTTP_200_OK)
-async def TestNotificationHandler(
-    channel: str,
-    db: db_dependency,
-    payload: dict = Depends(validate_token),
-):
-    owner = FindUser(payload.get('sub'), db)
-    preference = get_or_create_preference(db, owner.id)
-    try:
-        send_test_notification(db, owner, preference, channel)
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(status_code=502, detail=f"{channel.capitalize()} test could not be sent") from error
-    return {"message": f"{channel.capitalize()} test sent"}
+    return {
+        "message": "Email sent successfully!",
+        "username": owner.username,
+        "events_included": len(upcoming_events)
+    }

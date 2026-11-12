@@ -49,7 +49,6 @@
     <t-header></t-header>
 
     <main class="profile-page">
-        <div class="profile-verification" id="email-verification-result" role="status" aria-live="polite" hidden></div>
         <section class="profile-card" aria-labelledby="profile-title">
             <aside class="profile-card__identity">
                 <div class="profile-avatar">
@@ -95,78 +94,6 @@
                     </div>
                 </dl>
 
-                <section class="notification-settings" id="notification-settings" aria-labelledby="notification-title" hidden>
-                    <div class="notification-settings__header">
-                        <div>
-                            <p class="profile-card__eyebrow">Daily digest</p>
-                            <h2 id="notification-title">Notifications</h2>
-                        </div>
-                        <span class="notification-settings__state" id="notification-save-state"></span>
-                    </div>
-                    <p class="notification-settings__intro">
-                        Receive today's calendar items at the time you choose. Email and Discord can be enabled independently.
-                    </p>
-
-                    <form id="notification-form">
-                        <fieldset class="notification-channel">
-                            <legend>Email</legend>
-                            <label class="notification-toggle">
-                                <input id="notification-email-enabled" type="checkbox">
-                                <span>Send my daily digest to my account email</span>
-                            </label>
-                            <div class="notification-channel__actions">
-                                <span class="notification-badge" id="notification-email-status">Not verified</span>
-                                <button class="profile-button profile-button--secondary" id="verify-email" type="button">
-                                    Verify email
-                                </button>
-                                <button class="profile-button profile-button--secondary" id="test-email" type="button">
-                                    Send test
-                                </button>
-                            </div>
-                        </fieldset>
-
-                        <fieldset class="notification-channel">
-                            <legend>Discord</legend>
-                            <label class="notification-toggle">
-                                <input id="notification-discord-enabled" type="checkbox">
-                                <span>Send my daily digest to Discord</span>
-                            </label>
-                            <label class="notification-field" for="discord-webhook">
-                                <span>Discord webhook URL</span>
-                                <input id="discord-webhook" type="password" inputmode="url" autocomplete="off"
-                                    placeholder="Paste a new webhook URL">
-                            </label>
-                            <p class="notification-help" id="discord-connection-status">No webhook connected.</p>
-                            <div class="notification-channel__actions">
-                                <button class="profile-button profile-button--secondary" id="remove-discord-webhook" type="button">
-                                    Remove webhook
-                                </button>
-                                <button class="profile-button profile-button--secondary" id="test-discord" type="button">
-                                    Send test
-                                </button>
-                            </div>
-                        </fieldset>
-
-                        <div class="notification-schedule">
-                            <label class="notification-field" for="notification-time">
-                                <span>Delivery time</span>
-                                <input id="notification-time" type="time" value="07:00" required>
-                            </label>
-                            <label class="notification-field" for="notification-timezone">
-                                <span>Timezone</span>
-                                <select id="notification-timezone" required></select>
-                            </label>
-                        </div>
-
-                        <div class="notification-form__footer">
-                            <p class="profile-message" id="notification-message" role="status" aria-live="polite"></p>
-                            <button class="profile-button profile-button--primary" id="save-notifications" type="submit">
-                                Save notification settings
-                            </button>
-                        </div>
-                    </form>
-                </section>
-
                 <div class="profile-error" id="profile-error" role="alert" hidden>
                     Your profile could not be loaded. Please try again later.
                 </div>
@@ -174,6 +101,8 @@
                 <footer class="profile-card__footer">
                     <p>Signed in on this browser</p>
                     <button class="profile-signout" id="profile-signout" type="button">Sign out</button>
+                    <button id="downloadCsvBtn" class="profile-button profile-button--secondary" data-table="calendar_objects">Download CSV</button>
+                    <p id="csvStatus"></p>
                 </footer>
             </div>
         </section>
@@ -183,7 +112,159 @@
     <!-- Shared Header Component -->
     <script src="js/t-header.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/profile.js"></script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const token = localStorage.getItem("authToken");
+            const photoInput = document.getElementById("profile-photo-input");
+            const photo = document.getElementById("profile-photo");
+            const initial = document.getElementById("profile-initial");
+            const removePhotoButton = document.getElementById("remove-profile-photo");
+            const photoMessage = document.getElementById("profile-photo-message");
+            const loading = document.getElementById("profile-loading");
+            const details = document.getElementById("profile-details");
+            const errorMessage = document.getElementById("profile-error");
+            let photoStorageKey = "";
+
+            if (!token) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const showPhoto = (source, username) => {
+                if (source) {
+                    photo.src = source;
+                    photo.alt = `${username}'s profile picture`;
+                    photo.hidden = false;
+                    initial.hidden = true;
+                    removePhotoButton.hidden = false;
+                    return;
+                }
+
+                photo.removeAttribute("src");
+                photo.alt = "";
+                photo.hidden = true;
+                initial.textContent = username.charAt(0).toUpperCase() || "?";
+                initial.hidden = false;
+                removePhotoButton.hidden = true;
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/profile/me`, {
+                    method: "GET",
+                    headers: getAuthHeaders()
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        localStorage.removeItem("authToken");
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    throw new Error(`Profile request failed: ${response.status}`);
+                }
+
+                const user = await response.json();
+                document.getElementById("username").textContent = user.username;
+                document.getElementById("email").textContent = user.email;
+                photoStorageKey = `niner-atlas-profile-photo:${user.username}`;
+                showPhoto(localStorage.getItem(photoStorageKey), user.username);
+                photoInput.disabled = false;
+                loading.hidden = true;
+                details.hidden = false;
+            } catch (error) {
+                console.error("Failed to load profile:", error);
+                loading.hidden = true;
+                errorMessage.hidden = false;
+            }
+
+            photoInput.addEventListener("change", () => {
+                const file = photoInput.files[0];
+                photoMessage.textContent = "";
+
+                if (!file) return;
+
+                if (!file.type.startsWith("image/")) {
+                    photoMessage.textContent = "Please select an image file.";
+                    photoInput.value = "";
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    photoMessage.textContent = "That image is larger than 2 MB.";
+                    photoInput.value = "";
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.addEventListener("load", () => {
+                    try {
+                        localStorage.setItem(photoStorageKey, reader.result);
+                        const username = document.getElementById("username").textContent;
+                        showPhoto(reader.result, username);
+                        photoMessage.textContent = "Profile photo updated.";
+                    } catch (error) {
+                        photoMessage.textContent = "The photo could not be saved in this browser.";
+                    }
+                    photoInput.value = "";
+                });
+                reader.readAsDataURL(file);
+            });
+
+            removePhotoButton.addEventListener("click", () => {
+                localStorage.removeItem(photoStorageKey);
+                const username = document.getElementById("username").textContent;
+                showPhoto("", username);
+                photoMessage.textContent = "Profile photo removed.";
+            });
+
+            document.getElementById("profile-signout").addEventListener("click", () => {
+                localStorage.removeItem("authToken");
+                window.location.href = "index.html";
+            });
+        });
+        // CSV download button
+        document.addEventListener("DOMContentLoaded", () => {
+            const csvButton = document.getElementById("downloadCsvBtn");
+            const csvStatus = document.getElementById("csvStatus");
+
+            csvButton.addEventListener("click", async () => {
+                csvButton.disabled = true;
+                csvStatus.textContent = "Preparing your CSV...";
+
+            try {
+                const token = localStorage.getItem("authToken");
+
+                const response = await fetch("http://127.0.0.1:8000/calendar/export", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Server responded with " + response.status);
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "Calendar.csv";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                URL.revokeObjectURL(url);
+                csvStatus.textContent = "Download started.";
+            } catch (error) {
+                csvStatus.textContent = "Download failed: " + error.message;
+            } finally {
+                csvButton.disabled = false;
+            }
+        });
+    });        
+    </script>
 
 </body>
 

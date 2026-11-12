@@ -3,6 +3,17 @@ class THeader extends HTMLElement {
     const currentPage =
       window.location.pathname.split("/").pop() || "index.html";
 
+    const isAuthPage =
+      currentPage === "index.html" ||
+      currentPage === "login.html" ||
+      currentPage === "signup.html";
+
+    // redirects user when they dont have a valid token (ensuures functionality doesnt start on AuthPages)
+    const token = localStorage.getItem("authToken");
+    if (!token && !isAuthPage) {
+      window.location.href = "index.html";
+    }
+
     const isActive = (page) => {
       if (page === "more-resources.html") {
         return currentPage.includes("resources.html") ||
@@ -19,10 +30,10 @@ class THeader extends HTMLElement {
      * No Home / Calendar / Events / Resources navigation.
      */
 
-    const isAuthPage =
-      currentPage === "index.html" ||
-      currentPage === "login.html" ||
-      currentPage === "signup.html";
+    // const isAuthPage =
+    //   currentPage === "index.html" ||
+    //   currentPage === "login.html" ||
+    //   currentPage === "signup.html";
 
     /* =====================================================
            HEADER STYLES
@@ -642,6 +653,12 @@ class THeader extends HTMLElement {
                     Resources
                 </a>
 
+                <a
+                    href="map.html"
+                    class="${isActive("map.html")}">
+                    Map
+                </a>
+
             </nav>
 
         `;
@@ -728,7 +745,6 @@ class THeader extends HTMLElement {
                     <!-- Logo -->
 
                     <a
-                        href="index.html"
                         class="t-header__brand">
 
                         <span>Niner</span>
@@ -775,9 +791,34 @@ class THeader extends HTMLElement {
 
     const logoutButton = this.querySelector("#logout-button");
     if (logoutButton) {
-      logoutButton.addEventListener("click", () => {
-        localStorage.removeItem("authToken");
-        window.location.href = "index.html";
+      logoutButton.addEventListener("click", async () => {
+        const token = localStorage.getItem("authToken");
+        try {
+          if (token) {
+            const response = await fetch(`${API_BASE_URL}/tokenblacklist`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+            });
+
+            if (!response.ok) {
+              const data = await response.json().catch(() => ({}));
+              console.error(
+                "Blacklisting failed:",
+                data.detail || `HTTP ${response.status}`,
+              );
+            } else {
+              console.log("Token successfully blacklisted.");
+            }
+          }
+        } catch (error) {
+          console.error("Error during logout:", error);
+        } finally {
+          localStorage.removeItem("authToken");
+          window.location.href = "index.html";
+        }
       });
     }
 

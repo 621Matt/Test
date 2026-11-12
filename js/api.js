@@ -2,7 +2,10 @@
 // moves (e.g. from local uvicorn to a deployed URL) — every page that
 // loads this file picks up the change automatically.
 
-// TODO: add refresh tokens so users do not have to sign in every hour.
+// TODO: improve error handling
+//       update models so that user can enter a start and end time 
+//       add update, delete operations for calendar
+//       add refresh token so user does not have to re login
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
@@ -15,17 +18,6 @@ function getAuthHeaders() {
   };
 }
 
-async function getApiError(response, fallback) {
-  try {
-    const body = await response.json();
-    if (typeof body.detail === "string") return body.detail;
-    if (Array.isArray(body.detail) && body.detail[0]?.msg) return body.detail[0].msg;
-  } catch (error) {
-    // The response did not contain JSON.
-  }
-  return fallback;
-}
-
 
 
 const API = {
@@ -35,10 +27,15 @@ const API = {
       headers: getAuthHeaders()
     });
 
+    //make bette error handling
     if (!response.ok) {
-      throw new Error(await getApiError(response, `Failed to fetch calendar events: ${response.statusText}`));
+      throw new Error(
+        `Failed to fecth calendar events: ${response.statusText}`,
+      );
     }
 
+    //Need to fix model so it matches fields of fullcal later so temp fix is not needed
+    //temp fix just map to correct key names
     const rawEvents = await response.json();
 
     const formattedEvents = rawEvents.map((item) => ({
@@ -48,15 +45,72 @@ const API = {
       end: item.end_time,
       extendedProps: {
         place: item.place,
+        lat: item.latitude,
+        long: item.longitude,
         info: item.info,
         type: item.type,
-        sourceKind: item.source_kind,
-        sourceId: item.source_id,
-        sourceUrl: item.source_url,
       },
     }));
 
     return formattedEvents;
+  },
+
+  async importCanvasCalendar(url) {
+    // The browser sends its IANA timezone so backend-stored local datetimes
+    // match the timezone used to display events in FullCalendar.
+    const response = await fetch(`${API_BASE_URL}/calendar/import`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        url,
+        client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      }),
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || `Failed to import calendar: ${response.statusText}`);
+    }
+    return result;
+  },
+
+  async getSyncedCanvasFeeds() {
+    const response = await fetch(`${API_BASE_URL}/calendar/feeds`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to check synced Canvas feeds: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+
+  async reloadCanvasFeeds() {
+    const response = await fetch(`${API_BASE_URL}/calendar/feeds/reload`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || `Failed to reload Canvas feeds: ${response.statusText}`);
+    }
+    return result;
+  },
+
+  async unsyncCanvasFeeds() {
+    const response = await fetch(`${API_BASE_URL}/calendar/feeds`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.detail || `Failed to unsync Canvas feeds: ${response.statusText}`);
+    }
+    return result;
   },
 
   async createEvent(eventData) {
@@ -66,8 +120,12 @@ const API = {
       body: JSON.stringify(eventData),
     });
 
+    console.log(JSON.stringify(eventData));
+
     if (!response.ok) {
-      throw new Error(await getApiError(response, `Failed to create calendar event: ${response.statusText}`));
+      throw new Error(
+        `Failed to create calendar events: ${response.statusText}`,
+      );
     }
 
     return await response.json();
@@ -81,10 +139,14 @@ const API = {
     });
 
     if(!response.ok){
-      throw new Error(await getApiError(response, `Failed to update calendar event: ${response.statusText}`));
+      throw new Error(
+        `Failed to update calendar event: ${response.statusText}`
+      );
     }
 
     const item = await response.json();
+
+    console.log(item);
 
     const formattedUpdatedEvent = {
       id: item.id,
@@ -93,13 +155,13 @@ const API = {
       end: item.end_time,
       extendedProps: {
         place: item.place,
+        lat: item.latitude,
+        long: item.longitude,
         info: item.info,
         type: item.type,
-        sourceKind: item.source_kind,
-        sourceId: item.source_id,
-        sourceUrl: item.source_url,
       },
     };
+
 
     return formattedUpdatedEvent;
   },
@@ -111,66 +173,12 @@ const API = {
     });
 
     if(!response.ok) {
-      throw new Error(await getApiError(response, `Failed to delete calendar event: ${response.statusText}`));
+      throw new Error(
+        `Failed to delete calendar event: ${response.statusText}`
+      );
     }
 
-    return true;
-  },
-
-  async getNotificationPreferences() {
-    const response = await fetch(`${API_BASE_URL}/notifications/preferences`, {
-      headers: getAuthHeaders()
-    });
-    if (!response.ok) {
-      throw new Error(await getApiError(response, "Notification settings could not be loaded"));
-    }
-    return response.json();
-  },
-
-  async updateNotificationPreferences(settings) {
-    const response = await fetch(`${API_BASE_URL}/notifications/preferences`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(settings)
-    });
-    if (!response.ok) {
-      throw new Error(await getApiError(response, "Notification settings could not be saved"));
-    }
-    return response.json();
-  },
-
-  async requestEmailVerification() {
-    const response = await fetch(`${API_BASE_URL}/notifications/email/verification`, {
-      method: "POST",
-      headers: getAuthHeaders()
-    });
-    if (!response.ok) {
-      throw new Error(await getApiError(response, "Verification email could not be sent"));
-    }
-    return response.json();
-  },
-
-  async verifyEmail(token) {
-    const response = await fetch(`${API_BASE_URL}/notifications/email/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token })
-    });
-    if (!response.ok) {
-      throw new Error(await getApiError(response, "Email verification failed"));
-    }
-    return response.json();
-  },
-
-  async sendNotificationTest(channel) {
-    const response = await fetch(`${API_BASE_URL}/notifications/test/${channel}`, {
-      method: "POST",
-      headers: getAuthHeaders()
-    });
-    if (!response.ok) {
-      throw new Error(await getApiError(response, `${channel} test could not be sent`));
-    }
-    return response.json();
+    return await response.json();
   }
 
 };

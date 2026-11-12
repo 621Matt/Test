@@ -63,13 +63,13 @@
                         <input type="datetime-local" id="start" name="start" required />
 
                         <label for="end">Ends: </label>
-                        <input type="datetime-local" id="end" name="end" required />
+                        <input type="datetime-local" id="end" name="end"/>
 
                         <label for="info">Description: </label>
                         <textarea id="info" name="info" maxlength="255"></textarea>
 
                         <label for="place">Location: </label>
-                        <input type="text" id="place" name="place" maxlength="50" required />
+                        <input type="text" id="place" name="place" maxlength="50" />
 
                         <label for="type">Type: </label>
                         <select id="type" name="type" required>
@@ -81,6 +81,24 @@
                         <div class="form-options">
                             <button type="submit" id="submit" class="submitBtn">Save Event</button>
                             <button type="button" id="cancelForm" class="cancelBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
+
+            <dialog id="importCalendarModal">
+                <div class="modal-content">
+                    <h2>Import Canvas Calendar</h2>
+                    <p>In Canvas, copy the Calendar Feed URL from the Calendar page and paste it here.</p>
+                    <form id="importCalendarForm">
+                        <label for="calendarFeedUrl">Calendar Feed URL:</label>
+                        <input type="url" id="calendarFeedUrl" name="url" required
+                            placeholder="https://canvas.example.edu/feeds/calendars/..." />
+                        <p id="importCalendarStatus" role="status" aria-live="polite"></p>
+                        <div class="form-options">
+                            <button type="submit" class="submitBtn">Import &amp; Sync</button>
+                            <button type="button" id="unsyncCalendarFeeds" class="cancelBtn">Unsync Feeds</button>
+                            <button type="button" id="cancelCalendarImport" class="cancelBtn">Cancel</button>
                         </div>
                     </form>
                 </div>
@@ -110,6 +128,7 @@
 
 
     <!-- Shared header -->
+    <script src="js/auth.js"></script>
     <script src="js/t-header.js"></script>
 
     <script src="js/api.js"></script>

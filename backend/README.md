@@ -1,152 +1,71 @@
-# Niner Atlas Backend
+# How To Test Backend (as of 9/26)
 
-The backend is a FastAPI application backed by SQLite. It provides account authentication, personal calendar CRUD, campus-event retrieval, CSV export, and opt-in daily email/Discord calendar digests.
+### Command Line (pip) Installs
+* FastAPI
+* uvicorn
+* SQLAlchemy
+* Pydantic
+* PyMySQL
+* PyJWT
+* Requests
 
-## Setup (PowerShell)
-
-Run these commands from `backend`:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-Copy-Item ..\.env.example .env
+```
+pip install fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests geopy
 ```
 
-Replace the placeholder values in `.env`. Generate the two secrets independently; do not reuse the JWT `KEY` as `NOTIFICATION_ENCRYPTION_KEY`.
+# VSCode Steps
 
-Apply database migrations before starting the updated application:
+After you've installed everything, simply launch a terminal in VSCode and run ```uvicorn main:app --reload```; everything should start up.
 
-```powershell
-python -m alembic -c alembic.ini upgrade head
-```
+### The Backend currently can:
+* Create an Account
+* Find an account by username
+* Login + Credential Check
+* Import Canvas calendar events from an HTTPS Calendar Feed (ICS) URL. Sign in, open the Calendar page, choose **Import Canvas Calendar**, then paste the Calendar Feed URL found in Canvas under Calendar.
 
-The first notification migration preserves existing users and calendar rows, interprets their previous naive timestamps as `America/New_York`, and stores them as naive UTC values. Its downgrade reverses that conversion.
+## Canvas calendar import notes
 
-Start the API:
+The browser sends the feed URL and its IANA timezone to the authenticated
+`POST /calendar/import` endpoint. The backend downloads the feed (so the
+browser does not need direct Canvas access), parses its `VEVENT`s, and saves
+them as the signed-in user's existing `Calendar_Object` records. Successfully
+imported feed URLs are also saved per user. On calendar page load, saved feeds
+are reloaded and newly added events appear automatically. Use **Unsync Feeds**
+in the import dialog to stop future reloads; this does not remove events that
+were already imported.
+- Deleting a calendar event records its name and start time for that user.
+  Future Canvas imports skip matching events so they are not restored on the
+  next calendar page load.
 
-```powershell
-python -m uvicorn main:app --reload
-```
+- Times with `TZID` or UTC (`Z`) are converted to the browser timezone. All-day
+  dates remain local dates. This follows the existing model's naive
+  `DateTime` convention; changing the app to store UTC requires a coordinated
+  migration of existing events and display/edit behavior.
+- Re-imports skip an event when the same user already has the same event name
+  and start time. Canvas does not provide an external event ID in the current
+  model, so an edited event may be imported as a new one.
+- For safety, only public HTTPS feed URLs are allowed. Redirect destinations
+  are checked too. Downloads are limited to 2 MiB, and imports to 1,000 events.
+  A feed URL contains private calendar access; do not share it or write it to
+  logs.
+- The response reports `imported` and `skipped` counts. Validation/fetch
+  failures include a readable `detail` message shown in the import dialog.
 
-Success signals are `Application startup complete.` and an HTTP response from `http://127.0.0.1:8000/docs`.
+### Troubleshooting
 
-## Notification configuration
+1. **Sign-in/authorization error:** sign in again, then retry; this endpoint
+   requires the same bearer token as the rest of the user's calendar.
+2. **URL validation error:** copy the Calendar Feed URL directly from Canvas.
+   It must use HTTPS and resolve to a public host.
+3. **Download error:** confirm the copied feed still works in Canvas and retry.
+   The backend terminal reports server-side exceptions; the dialog shows the
+   API's error detail.
+4. **Invalid calendar/no events:** confirm Canvas returned an `.ics` feed, not
+   an HTML sign-in page, and that it contains events with a title and start
+   time.
+5. **Wrong displayed time:** check the browser's timezone. The frontend sends
+   it on each import; the backend converts feed times into that timezone.
+6. **Nothing newly added:** the feed's events may all match existing event
+   names and start times and have been counted as skipped duplicates.
 
-Daily delivery is off unless `NOTIFICATIONS_ENABLED=true`. Enable it on exactly one continuously running API process.
-
-Required values:
-
-- `NOTIFICATION_ENCRYPTION_KEY`: at least 32 random characters used to encrypt Discord webhook URLs.
-- `APP_PUBLIC_URL`: frontend origin used in email-verification links, such as `http://127.0.0.1:5500`.
-- `SMTP_HOST`, `SMTP_PORT`, and `SMTP_FROM_EMAIL`.
-- `SMTP_USERNAME` and `SMTP_PASSWORD` when the SMTP server requires authentication.
-- `SMTP_STARTTLS=true` for STARTTLS delivery.
-
-Users configure channels, local delivery time, and IANA timezone on the Profile page. Email delivery remains unavailable until the account email is verified. Discord webhook values are encrypted at rest and are never returned by the API.
-
-The scheduler polls once per minute, sends a late same-day digest after downtime, and records one delivery per user/channel/local date. Failed deliveries retry after 5, 30, and 120 minutes. An empty schedule sends an all-clear message.
-
-## Calendar source contract
-
-Calendar create/update payloads retain all existing fields and accept:
-
-```json
-{
-  "source_kind": "custom | campus | canvas",
-  "source_id": "stable external identifier",
-  "source_url": "https://optional-source-link.example"
-}
-```
-
-Imported `campus` and `canvas` records require `source_id`; duplicate `(owner, source_kind, source_id)` records are rejected. The future Canvas RSS importer should upsert records using `source_kind="canvas"`, `type="Assignment"`, the RSS UID as `source_id`, and the due date as both start and end when no duration exists.
-
-All new timestamps must include an offset or `Z`. Browser-created dates are converted to UTC before submission. Legacy clients that send naive values are interpreted as `America/New_York` for backward compatibility.
-
-## View email notifications locally
-
-The repository includes a Python local inbox and PowerShell launchers for a complete local email test. The inbox captures messages as `.eml` files and renders them in a browser; no message is sent to a real email provider. The launcher keeps the normal local SQLite database and authentication key so existing accounts and browser sessions continue to work. It checks that migration `20261014_01` is already applied but does not migrate or replace the database.
-
-Requirements:
-
-- Python dependencies from `requirements.txt` are installed.
-- Ports `8000`, `5500`, `8025`, and `1025` are available. The launcher can reuse an existing frontend on port `5500`, but port `8000` must be free.
-
-From the repository root, run:
-
-```powershell
-.\scripts\start-email-test.ps1 -Reset
-```
-
-The launcher starts the project inbox, starts the frontend when port `5500` is free, checks the current database migration, enables the notification scheduler, and runs FastAPI in the current terminal. It prints these URLs:
-
-- Niner Atlas: `http://127.0.0.1:5500/signup.html`
-- Local inbox: `http://127.0.0.1:8025`
-- API documentation: `http://127.0.0.1:8000/docs`
-
-To see the complete flow:
-
-1. Create a Niner Atlas account using any address, such as `student@local.test`.
-2. Sign in, open Profile, and select **Verify email**.
-3. Open the local inbox, select **Verify your Niner Atlas email**, and use its verification link.
-4. Return to Profile and select **Send test**. The inbox displays the `[TEST] Niner Atlas` digest.
-5. Enable email notifications, choose a delivery time one minute ahead, and save. The scheduled digest appears in the inbox after the scheduler runs.
-
-Stop FastAPI with `Ctrl+C`, then cleanly stop the test services:
-
-```powershell
-.\scripts\stop-email-test.ps1
-```
-
-Captured messages remain available for the next run. To stop the services and remove the captured messages and runtime files:
-
-```powershell
-.\scripts\stop-email-test.ps1 -RemoveData
-```
-
-## Run automated notification tests
-
-The automated suite exercises email verification, test digests, scheduled delivery, retry behavior, duplicate-delivery prevention, timezone boundaries, API authorization, and database migrations. It uses disposable SQLite databases and fake email/Discord transports, so it does not contact an SMTP provider, send an external message, or modify `sql/niner_atlasDB.db`.
-
-From the repository root, run:
-
-```powershell
-Set-Location .\backend
-
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-
-$env:NOTIFICATIONS_ENABLED = "false"
-python -m pytest -q
-```
-
-A successful run exits with code `0` and reports that every test passed. The current suite reports:
-
-```text
-12 passed
-```
-
-If pytest cannot access its default Windows temporary or cache directories, use the repository's ignored test directory and disable the cache plugin:
-
-```powershell
-$testTemp = Join-Path (Get-Location) ".local-email-test-tmp"
-if (Test-Path -LiteralPath $testTemp) {
-    throw "$testTemp already exists; remove or rename it before running this test."
-}
-New-Item -ItemType Directory -Path $testTemp | Out-Null
-python -m pytest -q -p no:cacheprovider --basetemp $testTemp
-```
-
-The temporary directory is test output only and must not be committed. Remove it after pytest finishes:
-
-```powershell
-$testTemp = (Resolve-Path -LiteralPath .\.local-email-test-tmp).Path
-$backendRoot = (Resolve-Path .).Path
-if (Split-Path $testTemp -Parent -ne $backendRoot) {
-    throw "Refusing to remove a test directory outside the backend folder."
-}
-Remove-Item -LiteralPath $testTemp -Recurse -Force
-```
-
-The local suite proves the application's notification logic and API behavior. Testing delivery through Gmail, Microsoft 365, or another provider is a separate integration test that requires valid SMTP credentials and sends a real external email.
+To test the functions, I suggest watching [this video](https://www.youtube.com/watch?v=zzOwU41UjTM&t=878s) and skipping to the part where he's accessing the FastAPI server.

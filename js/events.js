@@ -8,15 +8,15 @@ function getEventTypes(event) {
 }
 
 function getEventTime(event) {
+    if (!event) return null; 
     const startTime = event.start_time || event.start_date;
+    const endTime = event.end_time;
+
     if (!startTime) return null;
 
-    const endTime = event.end_time || startTime;
-
-    return [
-        startTime.slice(0, 16),
-        endTime.slice(0, 16)
-    ];
+    const formattedStart = startTime.slice(0, 16);
+    const formattedEnd = endTime ? endTime.slice(0, 16) : null;
+    return [formattedStart, formattedEnd];
 }
 
 function getExperienceLabel(experience) {
@@ -151,7 +151,6 @@ function createEventCard(event, onHide) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     const description = document.createElement("p");
-    const addStatus = document.createElement("span");
 
     card.className = "event-card";
     date.className = "event-card__date";
@@ -166,9 +165,6 @@ function createEventCard(event, onHide) {
     details.className = "event-card__details";
     summary.className = "event-card__summary";
     description.className = "event-card__description";
-    addStatus.className = "event-card__add-status";
-    addStatus.setAttribute("role", "status");
-    addStatus.setAttribute("aria-live", "polite");
 
     date.textContent = formatEventDate(event.start_date);
     title.textContent = event.title || "Untitled Event";
@@ -186,38 +182,31 @@ function createEventCard(event, onHide) {
     link.setAttribute("aria-label", `View ${title.textContent} event details (opens in a new tab)`);
 
     //Date Fetch
-    const eventTimes = getEventTime(event);
-    addToCalendar.dataset.startTime = eventTimes[0];
-    addToCalendar.dataset.endTime = eventTimes[1] || eventTimes[0];
+    a = getEventTime(event);
+    addToCalendar.dataset.startTime = a[0];
+    addToCalendar.dataset.endTime = a[1];
 
     addToCalendar.type = "button";
     addToCalendar.textContent = "Add Event to Calendar";
-    addToCalendar.addEventListener("click", async (e) => {
+    addToCalendar.addEventListener("click", (e) => {
+    //    const placeholderDate = Temporal.Now.plainDateTimeISO().toString(); 
        const dateValue = e.currentTarget.dataset.startTime;
        const dateValue2 = e.currentTarget.dataset.endTime;
-       const calendarEvent = {
+       const cleanedEndTime = (dateValue2 !== "null" && dateValue2.trim() !== "") ? dateValue2 : null;
+    //    console.log(dateValue);
+    //    console.log(dateValue2);
+    //    console.log(cleanedEndTime)
+
+       const event = {
             name: title.textContent,
             start_time: dateValue,
-            end_time: dateValue2,
-            place: locationText.textContent,
+            end_time: cleanedEndTime,
+            place: location.textContent,
             info: description.textContent || "No description",
             type: 'Event',
-            source_kind: "campus",
-            source_id: String(event.event_id),
-            source_url: event.page_url || null,
         };
-        addToCalendar.disabled = true;
-        addStatus.classList.remove("event-card__add-status--error");
-        addStatus.textContent = "Adding…";
-        try {
-            await API.createEvent(calendarEvent);
-            addToCalendar.textContent = "Added to Calendar";
-            addStatus.textContent = "This event was added to your calendar.";
-        } catch (error) {
-            addToCalendar.disabled = false;
-            addStatus.classList.add("event-card__add-status--error");
-            addStatus.textContent = error.message;
-        }
+        API.createEvent(event);
+        // alert("Event Added to Your Calendar")
     });
 
     hideButton.type = "button";
@@ -237,7 +226,7 @@ function createEventCard(event, onHide) {
 
     body.append(title, meta);
     location.append(createLocationIcon(), locationText);
-    actions.append(addToCalendar, link, hideButton, addStatus);
+    actions.append(addToCalendar, link, hideButton);
     details.append(summary, description);
     card.append(date, body, location, actions, details);
 

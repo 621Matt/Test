@@ -478,7 +478,8 @@ body {
 
 /* lil Starter css cuz i got tired of looking at it*/
 /* Event Creation Modal */
-dialog#myModal {
+dialog#myModal,
+dialog#importCalendarModal {
   border: none;
   border-radius: 8px;
   padding: 20px;
@@ -490,11 +491,13 @@ dialog#myModal {
   margin: 1.75rem auto;
 }
 
-dialog#myModal::backdrop {
+dialog#myModal::backdrop,
+dialog#importCalendarModal::backdrop {
   background: rgba(0, 0, 0, 0.7);
 }
 
-#eventForm {
+#eventForm,
+#importCalendarForm {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -504,7 +507,8 @@ dialog#myModal::backdrop {
   text-align: center;
 }
 
-#eventForm label {
+#eventForm label,
+#importCalendarForm label {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-primary);
@@ -513,7 +517,8 @@ dialog#myModal::backdrop {
 
 #eventForm input,
 #eventForm select,
-#eventForm textarea {
+#eventForm textarea,
+#importCalendarForm input {
   padding: 8px;
   border: 1px solid var(--resources-outer-box);
   border-radius: 4px;
