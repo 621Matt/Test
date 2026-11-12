@@ -2,8 +2,8 @@
 Calander App w/ smart features
 
 ## NOTE
-Frontend and backend work are being done in Parallel on their respective dev branch. With a master dev branch for easier traceability and troubleshooting. Once the sprint is complete, it is merged into MAIN.
- 
+Frontend and backend work are being done in Parallel on their respective dev branch. The CURRENT working dev branch is **updated_working_dev**.
+
 ---
 
 #### Description
@@ -12,14 +12,20 @@ It is a student calendar that can curate schedules and pull live information abo
 
 ### Software Needed to run
 - Live Server Extenstion - VSCODE
+- Command to install dependencies
+     - `pip install fastapi-mail fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests geopy`
+- Python Version 3.15 or greater to run 
+- Command needed to run
+    - `python -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000`
 ---
 
 ## Features
-- Calander **
-- Account Creation **
-- Canvas calendar ICS import and feed sync
-- Resource Fetch
-- To Do List
+- Calander
+- Account Creation
+- Canvas Calendar ICS Import & Export
+- Resource Page
+- Email Notifications
+- Maps
 
 ---
 
@@ -34,7 +40,7 @@ It is a student calendar that can curate schedules and pull live information abo
 ### Backend
 - MySQL
 - MySQL Workbench
-- Python (FastAPI)
+- Python (FastAPI) and (FastAPI-Mail)
 
 
 ---
