@@ -20,11 +20,12 @@ It is a student calendar that can curate schedules and pull live information abo
 ---
 
 ## Features
-- Calander **
-- Account Creation **
-- Canvas calendar ICS import and feed sync
-- Resource Fetch
-- To Do List
+- Calander
+- Account Creation
+- Canvas Calendar ICS Import & Export
+- Resource Page
+- Email Notifications
+- Maps
 
 ---
 
