@@ -1,196 +1,71 @@
-/* Temp styling 
-    -needs mobile design
-    -bug: when viewing directions cant click on 
-*/
+* {
+  box-sizing: border-box;
 
-/* Color Palette & Variables matching the header design */
+  margin: 0;
+
+  padding: 0;
+}
+
 html,
 body {
-  height: 100%;
-  margin: 0;
+  min-height: 100%;
   font-family: "Poppins", sans-serif;
-  overflow: hidden;
+}
+
+#map {
+  height: 800px;
+  width: 800px;
+  border-radius: 15px;
+}
+
+main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 15px;
+  flex-grow: 1;
+  height: 100%;
 }
 
 .map-page {
   display: flex;
-  height: calc(100vh - 60px);
+  height: calc(100vh - 70px);
   width: 100%;
-  position: relative;
+  overflow: hidden;
+  gap: 20px;
 }
 
-#map {
-  flex: 1;
-  height: 99%;
-  width: 100%;
+#map-loader {
+  display: none;
+  position: absolute;
+  z-index: 1000;
+  background: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  font-weight: bold;
 }
 
-/* Sidebar Container */
 #map-sidebar {
   width: 380px;
-  min-width: 320px;
-  background: var(--background);
-  border-right: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  z-index: 10;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.03);
-}
-
-/* Sidebar Header */
-#sidebar-title {
-  margin: 0;
-  padding: 24px 20px 16px 20px;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  border-bottom: 1px solid var(--border);
-}
-
-/* Sidebar Events Scroll Area */
-#sidebar-events {
-  flex: 1;
+  min-width: 380px;
+  background: #fdfdfd;
+  height:100%;
   overflow-y: auto;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* Empty State Styling */
-#sidebar-events > p {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin-top: 40px;
-}
-
-/* Event Card Design (Apply this class to dynamically created cards) */
-.event-card {
-  background: var(--event-card);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 16px;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease;
-  box-shadow: var(--card-shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px solid var(--resource-icon-color);
-  border-left: 4px solid var(--resource-icon-color);
-}
-
-.event-card:hover {
-  transform: translateY(-2px);
-  /* box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .80); */
-  box-shadow: 0 10px 20px var(--resource-card-hover);
-}
-
-/* Card Title */
-.event-card h4 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.4;
-}
-
-/* Location Details */
-.event-card p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-/* Action Button Inside Cards */
-.event-card button {
-  margin-top: 8px;
-  align-self: flex-start;
-  padding: 8px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: white;
-  background-color: var(--resource-icon-color);
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.event-card button:hover {
-  opacity: 0.7;
-}
-
-/* Map Loader Banner/Overlay */
-#map-loader {
-  position: absolute;
-  display: none;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(30, 41, 59, 0.9);
-  color: #ffffff;
-  padding: 10px 20px;
-  border-radius: 20px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 20px;
+  border-right: 1px solid #e0e0e0;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
   z-index: 1000;
-  backdrop-filter: blur(4px);
-  pointer-events: none;
+  padding-right: 20px;
+  border-radius: 15px;
 }
 
-#sidebar-events::-webkit-scrollbar {
-  width: 6px;
-}
-
-#sidebar-events::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-#sidebar-events::-webkit-scrollbar-thumb {
-  background: var(--resource-icon-color);
-  border-radius: 3px;
-}
-
-#sidebar-events::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-.marker-info {
-  font-family: sans-serif;
-  max-width: 280px;
-  padding: 1px 12px;
-  background: var(--event-card);
-  color: var(--text-primary);
-}
-
-.marker-info p {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  margin: 4px 0;
-}
-
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-  background: var(--event-card);
-}
-
-.marker-info button {
-  display: block;
-  margin: 8px auto 0;
-  padding: 8px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: white;
-  background-color: var(--resource-icon-color);
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.marker-info button:hover {
-  opacity: 0.7;
+#map-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #00703c;
+  margin-top: 0;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #00703c;
+  padding-bottom: 20px;
 }

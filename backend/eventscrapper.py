@@ -74,4 +74,6 @@ def fetch_all_events():
             "experience": experience,
             "event_type": event_type_name,
         }
+
+        print(title + "-----" + start_date + "------" + start_time)
     return events_dict

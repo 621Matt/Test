@@ -31,8 +31,9 @@ browser does not need direct Canvas access), parses its `VEVENT`s, and saves
 them as the signed-in user's existing `Calendar_Object` records. Successfully
 imported feed URLs are also saved per user. On calendar page load, saved feeds
 are reloaded and newly added events appear automatically. Use **Unsync Feeds**
-in the import dialog to stop future reloads; this does not remove events that
-were already imported.
+in the import dialog to stop future reloads and remove events that were
+created by those feeds. Events that already existed before an import, including
+duplicate events skipped during import, are not removed.
 - Deleting a calendar event records its name and start time for that user.
   Future Canvas imports skip matching events so they are not restored on the
   next calendar page load.

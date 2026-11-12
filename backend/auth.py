@@ -62,27 +62,18 @@ class tokenBlacklist:
         return {"message": "Token has been blacklisted"}
 
     def validate(self, token: str) -> bool:
-        now = datetime.now(timezone.utc).timestamp()
-
+        self.cleanup()
         with open(self.filepath, "r", newline="") as f:
             reader = csv.reader(f)
             next(reader, None)
-
             for row in reader:
                 if len(row) < 2:
                     continue
-
                 stored_token, expires_at = row[0], row[1]
-
-                try:
-                    expires_at = float(expires_at)
-                except ValueError:
-                    continue
-
-            # Only reject tokens that are actively blacklisted.
-                if stored_token == token and expires_at > now:
+                if stored_token == token and float(expires_at) > datetime.now(
+                    timezone.utc
+                ).timestamp():
                     return False
-
         return True
 
     def cleanup(self):
@@ -108,7 +99,6 @@ class tokenBlacklist:
             writer.writerow(["token", "expires_at"])
             writer.writerows(valid_entries)
 
-blacklist = tokenBlacklist()
 
 def create_token(payload):
     token_payload = {
