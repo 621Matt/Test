@@ -116,9 +116,16 @@ def validate_token(credentials: HTTPAuthorizationCredentials = Depends(security)
     token = credentials.credentials
     key = key_handler()
     try:
-        payload = jwt.decode(token, key, algorithms=['HS256'])
+        payload = jwt.decode(token,key,algorithms=['HS256'])
+        # Check if token has been revoked.
+        if not blacklist.validate(token):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token has been revoked"
+            )
         return payload
+
     except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Token has expired')
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Token has expired")
     except jwt.InvalidTokenError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid token')
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
