@@ -171,7 +171,8 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const result = await API.unsyncCanvasFeeds();
       importCalendarStatus.textContent =
-        `Unsynced ${result.unsynced} Canvas feed(s). Previously imported events remain in your calendar.`;
+        `Unsynced ${result.unsynced} Canvas feed(s) and removed ${result.deleted_events} imported event(s).`;
+      calendar.refetchEvents();
     } catch (error) {
       importCalendarStatus.textContent = error.message;
     }

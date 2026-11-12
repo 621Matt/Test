@@ -52,3 +52,14 @@ class DeletedCalendarEvent(Base):
     name = Column(String(50), nullable=False)
     start_time = Column(DateTime, nullable=False)
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+
+class FeedCalendarEvent(Base):
+    __tablename__ = "feed_calendar_events"
+    __table_args__ = (
+        UniqueConstraint("feed_id", "calendar_object_id", name="uq_feed_calendar_event"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    feed_id = Column(Integer, ForeignKey("ics_urls.id"), nullable=False, index=True)
+    calendar_object_id = Column(Integer, ForeignKey("calendar_objects.id"), nullable=False, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)

@@ -83,7 +83,6 @@ def ImportCanvasFeed(owner_id: int, url: str, client_timezone: str, db: Session)
         existing_keys.add(key)
         new_events.append(sql.models.Calendar_Object(**event, owner_id=owner_id))
 
-    db.add_all(new_events)
     existing_feed = db.execute(
         select(sql.models.ICS_URL).where(
             sql.models.ICS_URL.owner_id == owner_id,
@@ -91,7 +90,22 @@ def ImportCanvasFeed(owner_id: int, url: str, client_timezone: str, db: Session)
         )
     ).scalar_one_or_none()
     if existing_feed is None:
-        db.add(sql.models.ICS_URL(name="Canvas Calendar", url=url, owner_id=owner_id))
+        existing_feed = sql.models.ICS_URL(
+            name="Canvas Calendar", url=url, owner_id=owner_id
+        )
+        db.add(existing_feed)
+        db.flush()
+
+    db.add_all(new_events)
+    db.flush()
+    db.add_all(
+        sql.models.FeedCalendarEvent(
+            feed_id=existing_feed.id,
+            calendar_object_id=calendar_event.id,
+            owner_id=owner_id,
+        )
+        for calendar_event in new_events
+    )
     db.commit()
     return {"imported": len(new_events), "skipped": len(event_data) - len(new_events)}
 
@@ -128,11 +142,31 @@ def ReloadCanvasFeedsHandler(request: CalendarFeedReloadRequest, db: db_dependen
 @app.delete('/calendar/feeds', status_code=status.HTTP_200_OK)
 async def UnsyncCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
-    result = db.execute(
-        delete(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id)
+    feed_ids = db.execute(
+        select(sql.models.ICS_URL.id).where(sql.models.ICS_URL.owner_id == owner.id)
+    ).scalars().all()
+    imported_event_ids = db.execute(
+        select(sql.models.FeedCalendarEvent.calendar_object_id).where(
+            sql.models.FeedCalendarEvent.owner_id == owner.id
+        )
+    ).scalars().all()
+    deleted_events = 0
+    if imported_event_ids:
+        result = db.execute(
+            delete(sql.models.Calendar_Object).where(
+                sql.models.Calendar_Object.owner_id == owner.id,
+                sql.models.Calendar_Object.id.in_(imported_event_ids),
+            )
+        )
+        deleted_events = result.rowcount
+    db.execute(
+        delete(sql.models.FeedCalendarEvent).where(
+            sql.models.FeedCalendarEvent.owner_id == owner.id
+        )
     )
+    db.execute(delete(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id))
     db.commit()
-    return {"unsynced": result.rowcount}
+    return {"unsynced": len(feed_ids), "deleted_events": deleted_events}
 
 
 @app.get('/calendar', status_code=status.HTTP_200_OK)
