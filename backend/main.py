@@ -4,6 +4,9 @@ from fastapi.security import HTTPAuthorizationCredentials
 from typing import Annotated
 from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
+from sqlalchemy import select
+from datetime import datetime
+import logging
 
 # imports from py files
 import sql.models
@@ -12,8 +15,9 @@ from sql.validation import AccountValidation, LoginRequest, CalendarObjectValida
 from sql.validation import CalendarImportRequest, CalendarFeedReloadRequest
 from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
 from sql.database import GetCalendarObjectsByMonth
+from notifications import sendEmail
 from ics_import import fetch_ics, parse_ics_events
-from auth import validate_token, tokenBlacklist, security
+from auth import validate_token, tokenBlacklist, security, blacklist
 from download import buildcsv
 # from backend.eventscrapper import fetch_all_events
 from eventscrapper import fetch_all_events
@@ -83,6 +87,7 @@ def ImportCanvasFeed(owner_id: int, url: str, client_timezone: str, db: Session)
         existing_keys.add(key)
         new_events.append(sql.models.Calendar_Object(**event, owner_id=owner_id))
 
+    # db.add_all(new_events)
     existing_feed = db.execute(
         select(sql.models.ICS_URL).where(
             sql.models.ICS_URL.owner_id == owner_id,
@@ -90,6 +95,7 @@ def ImportCanvasFeed(owner_id: int, url: str, client_timezone: str, db: Session)
         )
     ).scalar_one_or_none()
     if existing_feed is None:
+        # db.add(sql.models.ICS_URL(name="Canvas Calendar", url=url, owner_id=owner_id))
         existing_feed = sql.models.ICS_URL(
             name="Canvas Calendar", url=url, owner_id=owner_id
         )
@@ -142,6 +148,9 @@ def ReloadCanvasFeedsHandler(request: CalendarFeedReloadRequest, db: db_dependen
 @app.delete('/calendar/feeds', status_code=status.HTTP_200_OK)
 async def UnsyncCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(validate_token)):
     owner = FindUser(payload.get('sub'), db)
+    # result = db.execute(
+    #     delete(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id)
+    # )
     feed_ids = db.execute(
         select(sql.models.ICS_URL.id).where(sql.models.ICS_URL.owner_id == owner.id)
     ).scalars().all()
@@ -166,6 +175,7 @@ async def UnsyncCanvasFeedsHandler(db: db_dependency, payload: dict = Depends(va
     )
     db.execute(delete(sql.models.ICS_URL).where(sql.models.ICS_URL.owner_id == owner.id))
     db.commit()
+    # return {"unsynced": result.rowcount}
     return {"unsynced": len(feed_ids), "deleted_events": deleted_events}
 
 
@@ -208,4 +218,39 @@ async def deleteCalendarObjectByIdHandler(object_id: int, db: db_dependency, pay
 @app.post("/tokenblacklist", status_code=status.HTTP_200_OK)
 async def tokenBlacklistHandler(credentials: HTTPAuthorizationCredentials = Depends(security),payload: dict = Depends(validate_token)):
     token = credentials.credentials
-    return tokenBlacklist().add(token, payload)
+    return blacklist.add(token, payload)
+
+@app.post("/email-upcoming-events", status_code=status.HTTP_200_OK)
+async def sendEmailHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get("sub"), db)
+
+    now = datetime.now()
+    upcoming_events = (
+        db.query(sql.models.Calendar_Object)
+        .filter(
+            sql.models.Calendar_Object.owner_id == owner.id,
+            sql.models.Calendar_Object.start_time >= now
+        )
+        .order_by(
+            sql.models.Calendar_Object.start_time.asc()
+        )
+        .limit(10)
+        .all()
+    )
+
+    try:
+        await sendEmail(owner, upcoming_events)
+
+    except Exception:
+        logging.exception("Email notification failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to send email."
+        )
+
+    return {
+        "message": "Email sent successfully!",
+        "username": owner.username,
+        "events_included": len(upcoming_events)
+    }

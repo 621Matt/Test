@@ -36,8 +36,9 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
     <script src="https://unpkg.com/leaflet@1.2.0/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
-
-
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@drustack/leaflet.resetview/dist/L.Control.ResetView.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@drustack/leaflet.resetview/dist/L.Control.ResetView.min.js"></script>
 
     <!-- Global theme -->
     <link rel="stylesheet" href="css/themes.css">
@@ -59,9 +60,8 @@
     <main class="map-page">
         <div id="map-sidebar">
             <h2 id="sidebar-title">My Events</h3>
-            <div id="sidebar-events">
-                <!-- <p>No events...</p> -->
-            </div>
+                <div id="sidebar-events">
+                </div>
         </div>
         <div id="map-loader">Finding your location...</div>
         <div id="map"></div>
@@ -70,6 +70,7 @@
 
 
     <!-- Shared header -->
+    <script src="js/auth.js"></script>
     <script src="js/t-header.js"></script>
     <script src="js/api.js"></script>
     <script src="js/map.js"></script>

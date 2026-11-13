@@ -195,6 +195,7 @@ document.addEventListener("DOMContentLoaded", function () {
       calendar.refetchEvents();
     } catch (error) {
       importCalendarStatus.textContent = error.message;
+      console.count("CANVAS FEED RELOAD CHECK");
     }
   });
 
