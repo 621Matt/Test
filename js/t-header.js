@@ -15,12 +15,12 @@ class THeader extends HTMLElement {
     }
 
     const isActive = (page) => {
-      if (page === "more-resources.html") {
-        return currentPage.includes("resources.html") ||
-          currentPage.includes("more-resources.html")
-          ? "active"
-          : "";
-      }
+    //   if (page === "more-resources.html") {
+    //     return currentPage.includes("resources.html") ||
+    //       currentPage.includes("more-resources.html")
+    //       ? "active"
+    //       : "";
+    //   }
 
       return currentPage.includes(page) ? "active" : "";
     };

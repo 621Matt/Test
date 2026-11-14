@@ -43,9 +43,9 @@ def getCoordinates(address):
         )
 
         if building:
-            query = f"{building}, UNC Charlotte, Charlotte, NC"
+            query = building
         else:
-            query = f"{address.strip()}, Charlotte, NC"
+            query = address
 
 
         location = geocode(query)

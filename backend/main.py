@@ -11,9 +11,9 @@ import logging
 # imports from py files
 import sql.models
 from sql.database import engine, get_db, Base, db_dependency, ensure_calendar_location_columns
-from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation
+from sql.validation import AccountValidation, LoginRequest, CalendarObjectValidation, ResourceValidation
 from sql.validation import CalendarImportRequest, CalendarFeedReloadRequest
-from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById
+from sql.database import FindUser, CreateAccount, LoginCredentials, GetProfile, CreateCalendarObject, GetCalendarObjectById, GetCalendarObjectsByUser, deleteCalendarObjectById, updateCalendarObjectById, addFavoriteResource, getFavoriteResources, deleteFavoriteResourceById
 from sql.database import GetCalendarObjectsByMonth
 from notifications import sendEmail
 from ics_import import fetch_ics, parse_ics_events
@@ -254,3 +254,38 @@ async def sendEmailHandler(db: db_dependency, payload: dict = Depends(validate_t
         "username": owner.username,
         "events_included": len(upcoming_events)
     }
+
+@app.post('/resources', status_code=status.HTTP_201_CREATED)
+async def AddFavoriteResourceByUserHandler(item: ResourceValidation, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    return addFavoriteResource(owner.id, item, db)
+
+@app.delete('/resources/{object_name}', status_code=status.HTTP_204_NO_CONTENT)
+async def deleteFavoriteResourceByIdHandler(object_name: str, db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    return deleteFavoriteResourceById(owner.id, object_name, db)
+
+@app.get('/resources', status_code=status.HTTP_200_OK)
+async def GetFavoriteResourceByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+    owner = FindUser(payload.get('sub'), db)
+    return getFavoriteResources(owner.id, db)
+
+# @app.delete('/calendar/{object_id}', status_code=status.HTTP_204_NO_CONTENT)
+# async def deleteCalendarObjectByIdHandler(object_id: int, db: db_dependency, payload: dict = Depends(validate_token)):
+#     owner = FindUser(payload.get('sub'), db)
+#     return deleteCalendarObjectById(owner.id, object_id, db)
+
+# @app.get('/calendar', status_code=status.HTTP_200_OK)
+# async def GetCalendarObjectsByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+#     owner = FindUser(payload.get('sub'), db)
+#     return GetCalendarObjectsByUser(owner.id, db)
+
+# @app.get('/calendar', status_code=status.HTTP_200_OK)
+# async def GetCalendarObjectsByUserHandler(db: db_dependency, payload: dict = Depends(validate_token)):
+#     owner = FindUser(payload.get('sub'), db)
+#     return GetCalendarObjectsByUser(owner.id, db)
+
+# @app.post('/calendar', status_code=status.HTTP_201_CREATED)
+# async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dependency,payload: dict = Depends(validate_token)):
+#     owner = FindUser(payload.get('sub'), db)
+#     return CreateCalendarObject(owner.id, item, db)

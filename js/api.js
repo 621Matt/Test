@@ -3,7 +3,7 @@
 // loads this file picks up the change automatically.
 
 // TODO: improve error handling
-//       update models so that user can enter a start and end time 
+//       update models so that user can enter a start and end time
 //       add update, delete operations for calendar
 //       add refresh token so user does not have to re login
 
@@ -18,13 +18,72 @@ function getAuthHeaders() {
   };
 }
 
-
-
 const API = {
+  async getFavoriteResources() {
+    const response = await fetch(`${API_BASE_URL}/resources`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch favorite resources: ${response.statusText}`,
+      );
+    }
+
+    // const k = await response.json();
+
+    return await response.json();
+  },
+
+  async addFavoriteResource(resourceData) {
+    const response = await fetch(`${API_BASE_URL}/resources`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(resourceData),
+    });
+
+    console.log(JSON.stringify(resourceData));
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to add favorite resource: ${response.statusText}`,
+      );
+
+      // const errorData = await response.json();
+
+      // console.error("FastAPI validation error:", errorData);
+
+      // throw new Error(
+      //   `Failed to add favorite resource: ${JSON.stringify(errorData.detail)}`,
+      // );
+    }
+
+    return await response.json();
+  },
+
+  async deleteFavoriteResource(resourceData) {
+    const response = await fetch(
+      `${API_BASE_URL}/resources/${resourceData.name}`,
+      {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to delete favorite resource: ${response.statusText}`,
+      );
+    }
+
+    return await response.json();
+  },
+
   async fetchEvents() {
     const response = await fetch(`${API_BASE_URL}/calendar`, {
       method: "GET",
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
     });
 
     //make bette error handling
@@ -34,8 +93,6 @@ const API = {
       );
     }
 
-    //Need to fix model so it matches fields of fullcal later so temp fix is not needed
-    //temp fix just map to correct key names
     const rawEvents = await response.json();
 
     const formattedEvents = rawEvents.map((item) => ({
@@ -63,13 +120,16 @@ const API = {
       headers: getAuthHeaders(),
       body: JSON.stringify({
         url,
-        client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        client_timezone:
+          Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       }),
     });
 
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.detail || `Failed to import calendar: ${response.statusText}`);
+      throw new Error(
+        result.detail || `Failed to import calendar: ${response.statusText}`,
+      );
     }
     return result;
   },
@@ -81,7 +141,9 @@ const API = {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to check synced Canvas feeds: ${response.statusText}`);
+      throw new Error(
+        `Failed to check synced Canvas feeds: ${response.statusText}`,
+      );
     }
     return await response.json();
   },
@@ -91,12 +153,16 @@ const API = {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({
-        client_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        client_timezone:
+          Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       }),
     });
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.detail || `Failed to reload Canvas feeds: ${response.statusText}`);
+      throw new Error(
+        result.detail ||
+          `Failed to reload Canvas feeds: ${response.statusText}`,
+      );
     }
     return result;
   },
@@ -108,7 +174,10 @@ const API = {
     });
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.detail || `Failed to unsync Canvas feeds: ${response.statusText}`);
+      throw new Error(
+        result.detail ||
+          `Failed to unsync Canvas feeds: ${response.statusText}`,
+      );
     }
     return result;
   },
@@ -120,7 +189,7 @@ const API = {
       body: JSON.stringify(eventData),
     });
 
-    console.log(JSON.stringify(eventData));
+    // console.log(JSON.stringify(eventData));
 
     if (!response.ok) {
       throw new Error(
@@ -135,12 +204,12 @@ const API = {
     const response = await fetch(`${API_BASE_URL}/calendar/${eventId}`, {
       method: "PUT",
       headers: getAuthHeaders(),
-      body: JSON.stringify(updatedData)
+      body: JSON.stringify(updatedData),
     });
 
-    if(!response.ok){
+    if (!response.ok) {
       throw new Error(
-        `Failed to update calendar event: ${response.statusText}`
+        `Failed to update calendar event: ${response.statusText}`,
       );
     }
 
@@ -162,23 +231,21 @@ const API = {
       },
     };
 
-
     return formattedUpdatedEvent;
   },
 
   async deleteEvent(eventId) {
     const response = await fetch(`${API_BASE_URL}/calendar/${eventId}`, {
       method: "DELETE",
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
     });
 
-    if(!response.ok) {
+    if (!response.ok) {
       throw new Error(
-        `Failed to delete calendar event: ${response.statusText}`
+        `Failed to delete calendar event: ${response.statusText}`,
       );
     }
 
     return await response.json();
-  }
-
+  },
 };

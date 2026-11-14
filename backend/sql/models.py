@@ -14,6 +14,15 @@ class Accounts(Base):
     calendar_objects = relationship("Calendar_Object", back_populates="owner",cascade="all, delete-orphan")
     ics_urls = relationship("ICS_URL", back_populates="owner", cascade="all, delete-orphan")
 
+    favorite_resources = relationship("Resource", back_populates="owner",cascade="all, delete-orphan")
+
+class Resource(Base):
+    __tablename__ = "favorite_resources"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(50), index=True, unique=True)
+
+    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner = relationship("Accounts", back_populates="favorite_resources")
 
 class Calendar_Object(Base):
     __tablename__ = "calendar_objects"

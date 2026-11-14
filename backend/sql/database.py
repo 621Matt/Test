@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException
 
 import sql.models
-from sql.validation import AccountValidation, CalendarObjectValidation
+from sql.validation import AccountValidation, CalendarObjectValidation, ResourceValidation
 
 from sql.security import hash_password, verify_password
 from auth import create_token, validate_token
@@ -223,4 +223,63 @@ def deleteCalendarObjectById(owner_id: int, object_id: int, db: Session):
     db.commit()
     return result.name
 
-    
+def addFavoriteResource(owner_id: int, item: ResourceValidation , db: Session):
+    owner = db.get(sql.models.Accounts, owner_id)
+    if owner is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    resource = sql.models.Resource(
+        name=item.name,
+        owner_id=owner_id
+    )
+
+    db.add(resource)
+    db.commit()
+    db.refresh(resource)
+    return resource
+
+def getFavoriteResources(owner_id: int, db: Session):
+    owner = db.get(sql.models.Accounts, owner_id)
+    if owner is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    query = select(sql.models.Resource).where(sql.models.Resource.owner_id == owner_id)
+    result = db.execute(query)
+    return result.scalars().all()
+
+def deleteFavoriteResourceById(owner_id: int, object_name: str, db:Session):
+    query = select(sql.models.Resource).where(sql.models.Resource.owner_id == owner_id, sql.models.Resource.name == object_name)
+    result = db.execute(query).scalar_one_or_none()
+    if not result:
+        raise HTTPException(status_code=404, detail="Resource object not found")
+
+    db.delete(result)
+    db.commit()
+    return result.name
+
+
+# def deleteCalendarObjectById(owner_id: int, object_id: int, db: Session):
+#     query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.id == object_id)
+#     result = db.execute(query).scalar_one_or_none()
+#     if not result:
+#         raise HTTPException(status_code=404, detail="Calendar object not found")
+
+#     if result.name and result.start_time:
+#         deleted_event_query = select(sql.models.DeletedCalendarEvent).where(
+#             sql.models.DeletedCalendarEvent.owner_id == owner_id,
+#             sql.models.DeletedCalendarEvent.name == result.name,
+#             sql.models.DeletedCalendarEvent.start_time == result.start_time,
+#         )
+#         deleted_event = db.execute(deleted_event_query).scalar_one_or_none()
+#         if deleted_event is None:
+#             db.add(
+#                 sql.models.DeletedCalendarEvent(
+#                     owner_id=owner_id,
+#                     name=result.name,
+#                     start_time=result.start_time,
+#                 )
+#             )
+
+#     db.delete(result)
+#     db.commit()
+#     return result.name

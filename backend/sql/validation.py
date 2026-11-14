@@ -28,3 +28,6 @@ class CalendarImportRequest(BaseModel):
 
 class CalendarFeedReloadRequest(BaseModel):
     client_timezone: str
+
+class ResourceValidation(BaseModel):
+    name: str

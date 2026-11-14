@@ -1,97 +1,244 @@
+<!-- 
+ TODO
+    -add all uncc resources
+    -fix styling on resource icons
+    -clean up code
+    -add highlight feature where hovering over resource card expands it / or do it on click so desc aint cut off
+    -maybe find better way to save fav resources so pg isnt constantly reloading ?????
+
+-->
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Niner Atlas - Campus Resources</title>
 
-    <title>Niner Atlas - Resources</title>
-
-    <!-- Load saved theme before page renders -->
     <script>
         (() => {
-
-            const savedTheme =
-                localStorage.getItem("niner-atlas-theme");
-
-            const systemTheme =
-                window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? "dark"
-                    : "light";
-
-            document.documentElement.setAttribute(
-                "data-theme",
-                savedTheme || systemTheme
-            );
-
+            const savedTheme = localStorage.getItem("niner-atlas-theme");
+            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", savedTheme || systemTheme);
         })();
     </script>
 
-    <!-- Global Theme -->
+
     <link rel="stylesheet" href="css/themes.css">
-
-    <!-- Landing Page Styles -->
-    <link rel="stylesheet" href="css/resources.css">
-
-    <!-- Poppins -->
+    <link rel="stylesheet" href="css/test.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
+    
 
 </head>
 
-
 <body>
-
-    <!-- Shared Navigation -->
     <t-header></t-header>
 
-    <main class="resourcePg">
-        <div class="resourcePg-content">
-            <h1 class="title">Campus Resources</h1>
-            <h3 class="subtitle">- Find help for your college journey -</h3>
+    <main class="resource-page">
+        <div class="resource-shell">
+                <h1 style="margin: 0;
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;" class="title">UNCC Resources</h1>
+                <p style="margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;" class="subtitle">Find help for your college journey!</p>
+                <p style="padding-top: 22px;
+    border-top: 1px solid var(--border);"></p>
 
-            <section class="featured-resources">
-                <div class="featured-resources-header">
-                    <h3>Featured Resources</h3>
-                    <a class="btn-view" href="more-resources.html">View all &rarr;</a>
+                <div class="searchbar" style="display: flex; align-content: center;">
+                    <input class="searchbar-field" id="searchbar" type="text"
+                        placeholder="Search for campus resources...">
+                    <div class="submit"><img class="search-icon" src="images/more-resources-icons/search 1.svg"></div>
                 </div>
 
-                <!-- "More Info" buttons need to link to official UNCC resource -->
-                <div class="resources">
-                    <div class="resource">
-                        <img class="resource-img" src="images/resource-images/resource-img-1.jpg" alt="A notebook with a pencil">
-                        <h3 class="resource-title">Writing Resources Center</h3>
-                        <p class="resource-info">Get help with your writing, from brainstomring to final drafts.</p>
-                        <a class="btn-more" href="https://wrc.charlotte.edu" target="_blank">More info</a>
-                    </div>
 
-                    <div class="resource">
-                        <img class="resource-img" src="images/resource-images/resource-img-2.jpg"
-                            alt="A blood pressure monitor alonside a pill container">
-                        <h3 class="resource-title">Student Health Center</h3>
-                        <p class="resource-info">Learn more about health, schedule appointments, and more.</p>
-                        <a class="btn-more" href="https://studenthealth.charlotte.edu" target="_blank">More info</a>
-                    </div>
-
-                    <div class="resource">
-                        <img class="resource-img" src="images/resource-images/resource-img-3.jpg" alt="A pile of single dollar bills">
-                        <h3 class="resource-title">Niner Finances</h3>
-                        <p class="resource-info">Get help managing your finances, set financial goals, and more.</p>
-                        <a class="btn-more" href="https://ninerfinances.charlotte.edu" target="_blank">More info</a>
-                    </div>
-
+            <section class="browse-section" aria-labelledby="browse-title">
+                <div class="section-heading">
                 </div>
+                <div class="browse-toolbar">
+                    <ul class="filter-list" aria-label="Filter resources by category">
+                        <li><button class="filter-button" type="button" data-filter="all"
+                                aria-pressed="true">All</button></li>
+                        <li><button class="filter-button" type="button" data-filter="academic-support"
+                                aria-pressed="false">Academic Support</button></li>
+                        <li><button class="filter-button" type="button" data-filter="health-wellness"
+                                aria-pressed="false">Health &amp; Wellness</button></li>
+                        <li><button class="filter-button" type="button" data-filter="basic-needs"
+                                aria-pressed="false">Basic Needs</button></li>
+                        <li><button class="filter-button" type="button" data-filter="financial-support"
+                                aria-pressed="false">Financial Support</button></li>
+                        <li><button class="filter-button" type="button" data-filter="student-life-support"
+                                aria-pressed="false">Student Life &amp; Support</button></li>
+                        <li><button class="filter-button" type="button" data-filter="favorites"
+                                aria-pressed="false">Favorites <span class="filter-button__count"
+                                    id="favorite-count">0</span></button></li>
+                    </ul>
+                </div>
+
+                <div class="resource-grid" id="resource-grid">
+                    <article class="resource-card" data-resource-id="writing-resources-center"
+                        data-category="academic-support"
+                        data-search="writing resources center academic tutoring essays papers brainstorming drafts">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/WRC-icon.png"
+                                    alt="Writing Resources Center logo"></div><button class="favorite-button"
+                                type="button" aria-pressed="false"
+                                aria-label="Add Writing Resources Center to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Academic Support</span>
+                        <h3>Writing Resources Center</h3>
+                        <p class="resource-card__description">Work one-on-one with a writing consultant from
+                            brainstorming through your final draft.</p>
+                        <a class="resource-card__link" href="https://wrc.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="basic-needs-services" data-category="basic-needs"
+                        data-search="basic needs services food housing transportation emergency support assistance">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/BNS-icon.png"
+                                    alt="Basic Needs Services logo"></div><button class="favorite-button" type="button"
+                                aria-pressed="false" aria-label="Add Basic Needs Services to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Basic Needs</span>
+                        <h3>Basic Needs Services</h3>
+                        <p class="resource-card__description">Find support for food, housing, transportation, and other
+                            essential student needs.</p>
+                        <a class="resource-card__link" href="https://basicneeds.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="adult-students-extended-services"
+                        data-category="student-life-support"
+                        data-search="adult students extended services oases returning readmitted nontraditional support">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/AS&S-icon.png"
+                                    alt="Adult Students and Extended Services logo"></div><button
+                                class="favorite-button" type="button" aria-pressed="false"
+                                aria-label="Add Adult Students and Extended Services to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Student Life &amp; Support</span>
+                        <h3>Adult Students &amp; Extended Services</h3>
+                        <p class="resource-card__description">Guidance and community for adult, returning, readmitted,
+                            and nontraditional students.</p>
+                        <a class="resource-card__link" href="https://oases.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="dean-of-students-office"
+                        data-category="student-life-support"
+                        data-search="dean of students office guidance advocacy college experience student concerns help">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/DoSO-icon.png"
+                                    alt="Dean of Students Office logo"></div><button class="favorite-button"
+                                type="button" aria-pressed="false"
+                                aria-label="Add Dean of Students Office to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Student Life &amp; Support</span>
+                        <h3>Dean of Students Office</h3>
+                        <p class="resource-card__description">Get guidance, advocacy, and help navigating challenges
+                            during your college experience.</p>
+                        <a class="resource-card__link" href="https://dso.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="counseling-psychological-services"
+                        data-category="health-wellness"
+                        data-search="counseling psychological services caps mental health therapy wellness crisis support">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/CAPS-icon.png"
+                                    alt="Counseling and Psychological Services logo"></div><button
+                                class="favorite-button" type="button" aria-pressed="false"
+                                aria-label="Add Counseling and Psychological Services to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Health &amp; Wellness</span>
+                        <h3>Counseling &amp; Psychological Services</h3>
+                        <p class="resource-card__description">Connect with Charlotte's mental health services,
+                            counseling, and wellness support.</p>
+                        <a class="resource-card__link" href="https://caps.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="division-of-student-affairs"
+                        data-category="student-life-support"
+                        data-search="division of student affairs involvement engagement belonging wellbeing campus life support">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/DoSA-icon.png"
+                                    alt="Division of Student Affairs logo"></div><button class="favorite-button"
+                                type="button" aria-pressed="false"
+                                aria-label="Add Division of Student Affairs to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Student Life &amp; Support</span>
+                        <h3>Division of Student Affairs</h3>
+                        <p class="resource-card__description">Explore programs for student engagement, belonging,
+                            well-being, and campus life.</p>
+                        <a class="resource-card__link" href="https://studentaffairs.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="niner-finances" data-category="financial-support"
+                        data-search="niner finances money budgeting financial goals education coaching support">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/NF-icon.png"
+                                    alt="Niner Finances logo"></div><button class="favorite-button" type="button"
+                                aria-pressed="false" aria-label="Add Niner Finances to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Financial Support</span>
+                        <h3>Niner Finances</h3>
+                        <p class="resource-card__description">Build money skills, create a budget, and get support
+                            reaching your financial goals.</p>
+                        <a class="resource-card__link" href="https://ninerfinances.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="student-health-center"
+                        data-category="health-wellness"
+                        data-search="student health center medical appointments immunizations pharmacy wellness healthcare">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/more-resources-icons/SHC-icon.png"
+                                    alt="Student Health Center logo"></div><button class="favorite-button" type="button"
+                                aria-pressed="false" aria-label="Add Student Health Center to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Health &amp; Wellness</span>
+                        <h3>Student Health Center</h3>
+                        <p class="resource-card__description">Access student healthcare information, services, and
+                            appointment scheduling.</p>
+                        <a class="resource-card__link" href="https://studenthealth.charlotte.edu" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+                </div>
+
+                <div class="empty-state" id="empty-state" hidden>
+                    <div class="empty-state__icon" aria-hidden="true">&#128269;</div>
+                    <h3 id="empty-state-title">No resources found</h3>
+                    <p id="empty-state-message">Try another search or clear your filters to see all resources.</p>
+                    <button id="clear-filters" type="button">Clear filters</button>
+                </div>
+                <!-- <p class="sr-only" id="favorite-status" role="status" aria-live="polite"></p> -->
             </section>
         </div>
     </main>
 
-
-    <!-- Shared Header Component -->
     <script src="js/auth.js"></script>
     <script src="js/t-header.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/test.js"></script>
 
 </body>
 

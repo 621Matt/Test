@@ -9,7 +9,7 @@ html {
 
 main {
     display: flex;
-    justify-content: center;
+    /* justify-content: center; */
     width: 100%;
 }
 
@@ -54,6 +54,8 @@ main {
     box-sizing: border-box;
     background-color: #ffffff;
     transition: border-color 0.2s ease;
+
+    
 }
 
 .searchbar:focus-within {
