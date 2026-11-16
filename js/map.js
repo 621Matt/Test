@@ -7,6 +7,17 @@ var map = L.map("map", {
   // minZoom: 10,
 }).setView([35.3064, -80.7341], 15);
 
+var oms = new OverlappingMarkerSpiderfier(map, { keepSpiderfied: true, legWeight: 6.0});
+oms.legColors.usual = "#046A38";
+oms.legColors.highlighted = "#A49665";
+
+// var popup = new L.Popup();
+// oms.addListener('click', function(marker) {
+//   popup.setContent(marker.desc);
+//   popup.setLatLng(marker.getLatLng());
+//   map.openPopup(popup);
+// });
+
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution:
     '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -52,10 +63,6 @@ function startRoute(destLat, destLong) {
     }).addTo(map);
   });
 
-  document
-    .getElementById("routing-container")
-    .appendChild(routingControl.getContainer());
-
   map.once("locationerror", function (e) {
     if (loader) loader.style.display = "none";
     alert(e.message);
@@ -95,7 +102,9 @@ async function getEvents() {
     if (filteredEvents.length === 0) {
       const card = document.createElement("div");
       card.className = "event-card";
-      card.innerHTML = `<h4>No Mappable Events</h4>`+ `<p>Try adding an event with a location to your calendar!</p>`;
+      card.innerHTML =
+        `<h4>No Mappable Events</h4>` +
+        `<p>Try adding an event with a location to your calendar!</p>`;
       sidebarList.appendChild(card);
     }
 
@@ -116,6 +125,7 @@ async function getEvents() {
       let marker = L.marker([lat, long]).addTo(map);
       marker.bindPopup(markerInfo);
       markersLayer.addLayer(marker);
+      oms.addMarker(marker);
       // console.log(filteredEvents[i])
 
       // Making sidebar cards

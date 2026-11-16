@@ -1,57 +1,61 @@
-# needs input validation 
-# clean values of whitespace
-# do perform geo search for values les than 3 or over 50
-# exclude common vague terms like zoom, virtual, online, or location to be announced
-# add UNC charlotte, Charlotte, NC to vague inputs like Student Union or Fretwell 100
-# fix delay 
-
-# delay can be fixed with geopy rate limiter
-# improve address locator
 from geopy.geocoders import Nominatim
 from geopy.extra.rate_limiter import RateLimiter
+import json
+from thefuzz import fuzz
 
 geolocator = Nominatim(user_agent="NinerAtlas (atlas@gmail.com)")
 geocode = RateLimiter(geolocator.geocode, min_delay_seconds=1.0)
 
+with open("buildings.json", "r") as file:
+    data = json.load(file)
+
+# Finds best match in buildings database and falls back on Nominatim for off campus events and unfamilar searches
 def getCoordinates(address):
     if not address:
         return None, None
 
-    cleanedAddress = address.strip().lower()
+    address = address.strip().casefold()
+
     excludedVals = ["zoom", "virtual", "online", "location to be announced"]
-    if any(exc in cleanedAddress for exc in excludedVals):
+    if any(exc in address for exc in excludedVals) or len(address) <= 2:
         return None, None
-    
+
+    fields = [
+        "BUILDING_NAME", "ALTNAME" , "BUILDING_NAME_ABBREV_BANNER", "BUILDING_NAME_ABBREV_R25"
+    ]
+
+    bestMatch = None
+    highestScore = 0
+
+    for building in data:
+        for field in fields:
+            # if field val is null
+            if not building.get(field):
+                continue
+
+            score = fuzz.partial_ratio(address, str(building.get(field)).strip().casefold())
+            # print(score)
+            if score >= 90 and score > highestScore:
+                highestScore = score
+                bestMatch = building
+
+    if bestMatch:
+        lat = bestMatch.get("LATITUDE")
+        long = bestMatch.get("LONGITUDE")
+        if lat == None:
+            lat = bestMatch.get("LATITUDE_CUSTOM")
+        if long == None:
+            long = bestMatch.get("LONGITUDE_CUSTOM")
+
+        if lat is not None and long is not None:
+            return lat, long
+
     try:
-        # Will need to add more shorthands aliases when needed
-        building_aliases = {
-            "mebane": "Mebane Hall",
-            "chhs" : "College of Health and Human Services",
-            "atkins": "Atkins Library",
-            "cone": "Cone University Center",
-            "colvard": "Colvard Building",
-            "woodward": "Woodward Hall"
-        }
-
-        building = next(
-            (
-                name
-                for alias, name in building_aliases.items()
-                if alias in cleanedAddress
-            ),
-            None
-        )
-
-        if building:
-            query = building
-        else:
-            query = address
-
-
-        location = geocode(query)
+        location = geocode(address)
         if location:
             return location.latitude, location.longitude
+        else:
+            return None, None
     except Exception as e:
-        print(f"{e}")
-
+        print(f"Failed to find event location: {e}")
     return None, None
