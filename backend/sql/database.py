@@ -256,30 +256,3 @@ def deleteFavoriteResourceById(owner_id: int, object_name: str, db:Session):
     db.delete(result)
     db.commit()
     return result.name
-
-
-# def deleteCalendarObjectById(owner_id: int, object_id: int, db: Session):
-#     query = select(sql.models.Calendar_Object).where(sql.models.Calendar_Object.owner_id == owner_id, sql.models.Calendar_Object.id == object_id)
-#     result = db.execute(query).scalar_one_or_none()
-#     if not result:
-#         raise HTTPException(status_code=404, detail="Calendar object not found")
-
-#     if result.name and result.start_time:
-#         deleted_event_query = select(sql.models.DeletedCalendarEvent).where(
-#             sql.models.DeletedCalendarEvent.owner_id == owner_id,
-#             sql.models.DeletedCalendarEvent.name == result.name,
-#             sql.models.DeletedCalendarEvent.start_time == result.start_time,
-#         )
-#         deleted_event = db.execute(deleted_event_query).scalar_one_or_none()
-#         if deleted_event is None:
-#             db.add(
-#                 sql.models.DeletedCalendarEvent(
-#                     owner_id=owner_id,
-#                     name=result.name,
-#                     start_time=result.start_time,
-#                 )
-#             )
-
-#     db.delete(result)
-#     db.commit()
-#     return result.name

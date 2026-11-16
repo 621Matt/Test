@@ -1,7 +1,5 @@
 // ---Problems---
 //two markers at same location should display side by side but instead newer marker overlaps old
-//takes a second to get user location so it should display a loading sign or something
-//styling looks like hot ass
 
 var markersLayer = L.layerGroup();
 var map = L.map("map", {
@@ -15,12 +13,14 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 
 //Reset View
-L.control.resetView({
-        position: "topleft",
-        title: "Reset view",
-        latlng: L.latLng([35.3064, -80.7341]),
-        zoom: 15,
-    }).addTo(map);
+L.control
+  .resetView({
+    position: "topleft",
+    title: "Reset view",
+    latlng: L.latLng([35.3064, -80.7341]),
+    zoom: 15,
+  })
+  .addTo(map);
 
 let route = null;
 
@@ -52,7 +52,9 @@ function startRoute(destLat, destLong) {
     }).addTo(map);
   });
 
-  document.getElementById('routing-container').appendChild(routingControl.getContainer());
+  document
+    .getElementById("routing-container")
+    .appendChild(routingControl.getContainer());
 
   map.once("locationerror", function (e) {
     if (loader) loader.style.display = "none";
@@ -77,12 +79,7 @@ async function getEvents() {
 
       console.log(event);
 
-      if (
-        place &&
-        place !== "Location to be announced" &&
-        lat != null &&
-        long != null
-      ) {
+      if (lat != null && long != null && place !== "None") {
         filteredEvents.push([
           unfilteredEvents[i].title,
           unfilteredEvents[i].start,
@@ -92,13 +89,22 @@ async function getEvents() {
         ]);
       }
     }
+    // console.log(filteredEvents);
+
+    //User has no mappable events
+    if (filteredEvents.length === 0) {
+      const card = document.createElement("div");
+      card.className = "event-card";
+      card.innerHTML = `<h4>No Mappable Events</h4>`+ `<p>Try adding an event with a location to your calendar!</p>`;
+      sidebarList.appendChild(card);
+    }
 
     for (let i = 0; i < filteredEvents.length; i++) {
       // console.log(filteredEvents[i]);
       // Making event markers for map
       const lat = filteredEvents[i][3];
       const long = filteredEvents[i][4];
-      const formattedTime = new Date(filteredEvents[i][1]).toDateString()
+      const formattedTime = new Date(filteredEvents[i][1]).toDateString();
       const markerInfo = document.createElement("div");
       markerInfo.className = "marker-info";
       markerInfo.innerHTML =
@@ -116,7 +122,7 @@ async function getEvents() {
       const card = document.createElement("div");
       card.className = "event-card";
       card.innerHTML =
-        `<h4>${filteredEvents[i][0]}</h1>` +
+        `<h4>${filteredEvents[i][0]}</h4>` +
         `<p>Date: ${formattedTime} </p>` +
         `<p>Location: ${filteredEvents[i][2]} </p>` +
         `<button type="button" onclick="startRoute(${lat}, ${long})">Get Directions!</button>`;
