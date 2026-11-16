@@ -1,16 +1,3 @@
-<!-- 
- TODO
-    -add all uncc resources
-    -fix styling on resource icons
-    -clean up code
-    -add highlight feature where hovering over resource card expands it / or do it on click so desc aint cut off
-    -maybe find better way to save fav resources so pg isnt constantly reloading ?????
-
--->
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -34,7 +21,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
-    
 
 </head>
 
@@ -43,26 +29,16 @@
 
     <main class="resource-page">
         <div class="resource-shell">
-                <h1 style="margin: 0;
-    font-size: clamp(2rem, 5vw, 2.6rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;" class="title">UNCC Resources</h1>
-                <p style="margin: 8px 0 0;
-    color: var(--text-secondary);
-    font-size: 0.95rem;" class="subtitle">Find help for your college journey!</p>
-                <p style="padding-top: 22px;
-    border-top: 1px solid var(--border);"></p>
+            <h1 class="title">UNCC Resources</h1>
+            <p class="subtitle">Find help for your college journey!</p>
+            <p id="divider"></p>
 
-                <div class="searchbar" style="display: flex; align-content: center;">
-                    <input class="searchbar-field" id="searchbar" type="text"
-                        placeholder="Search for campus resources...">
-                    <div class="submit"><img class="search-icon" src="images/more-resources-icons/search 1.svg"></div>
-                </div>
-
+            <div class="searchbar">
+                <input class="searchbar-field" id="searchbar" type="text" placeholder="Search for campus resources...">
+                <div class="submit"><img class="search-icon" src="images/resource-images/search 1.svg"></div>
+            </div>
 
             <section class="browse-section" aria-labelledby="browse-title">
-                <div class="section-heading">
-                </div>
                 <div class="browse-toolbar">
                     <ul class="filter-list" aria-label="Filter resources by category">
                         <li><button class="filter-button" type="button" data-filter="all"
@@ -88,7 +64,7 @@
                         data-category="academic-support"
                         data-search="writing resources center academic tutoring essays papers brainstorming drafts">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/WRC-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/WRC-icon.png"
                                     alt="Writing Resources Center logo"></div><button class="favorite-button"
                                 type="button" aria-pressed="false"
                                 aria-label="Add Writing Resources Center to favorites"><span
@@ -105,7 +81,7 @@
                     <article class="resource-card" data-resource-id="basic-needs-services" data-category="basic-needs"
                         data-search="basic needs services food housing transportation emergency support assistance">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/BNS-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/BNS-icon.png"
                                     alt="Basic Needs Services logo"></div><button class="favorite-button" type="button"
                                 aria-pressed="false" aria-label="Add Basic Needs Services to favorites"><span
                                     class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
@@ -122,7 +98,7 @@
                         data-category="student-life-support"
                         data-search="adult students extended services oases returning readmitted nontraditional support">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/AS&S-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/AS&S-icon.png"
                                     alt="Adult Students and Extended Services logo"></div><button
                                 class="favorite-button" type="button" aria-pressed="false"
                                 aria-label="Add Adult Students and Extended Services to favorites"><span
@@ -140,7 +116,7 @@
                         data-category="student-life-support"
                         data-search="dean of students office guidance advocacy college experience student concerns help">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/DoSO-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/DoSO-icon.png"
                                     alt="Dean of Students Office logo"></div><button class="favorite-button"
                                 type="button" aria-pressed="false"
                                 aria-label="Add Dean of Students Office to favorites"><span
@@ -158,7 +134,7 @@
                         data-category="health-wellness"
                         data-search="counseling psychological services caps mental health therapy wellness crisis support">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/CAPS-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/CAPS-icon.png"
                                     alt="Counseling and Psychological Services logo"></div><button
                                 class="favorite-button" type="button" aria-pressed="false"
                                 aria-label="Add Counseling and Psychological Services to favorites"><span
@@ -176,7 +152,7 @@
                         data-category="student-life-support"
                         data-search="division of student affairs involvement engagement belonging wellbeing campus life support">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/DoSA-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/DoSA-icon.png"
                                     alt="Division of Student Affairs logo"></div><button class="favorite-button"
                                 type="button" aria-pressed="false"
                                 aria-label="Add Division of Student Affairs to favorites"><span
@@ -193,7 +169,7 @@
                     <article class="resource-card" data-resource-id="niner-finances" data-category="financial-support"
                         data-search="niner finances money budgeting financial goals education coaching support">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/NF-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/NF-icon.png"
                                     alt="Niner Finances logo"></div><button class="favorite-button" type="button"
                                 aria-pressed="false" aria-label="Add Niner Finances to favorites"><span
                                     class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
@@ -210,7 +186,7 @@
                         data-category="health-wellness"
                         data-search="student health center medical appointments immunizations pharmacy wellness healthcare">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/SHC-icon.png"
+                            <div class="resource-card__icon"><img src="images/resource-images/SHC-icon.png"
                                     alt="Student Health Center logo"></div><button class="favorite-button" type="button"
                                 aria-pressed="false" aria-label="Add Student Health Center to favorites"><span
                                     class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
@@ -223,20 +199,79 @@
                             rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
                     </article>
 
-                     <article class="resource-card" data-resource-id="student-health-center"
-                        data-category="health-wellness"
-                        data-search="student health center medical appointments immunizations pharmacy wellness healthcare">
+                    <article class="resource-card" data-resource-id="jamil-niner-student-pantry"
+                        data-category="basic-needs"
+                        data-search="jamil niner student pantry food fresh insecurity appointment">
                         <div class="resource-card__top">
-                            <div class="resource-card__icon"><img src="images/more-resources-icons/SHC-icon.png"
-                                    alt="Student Health Center logo"></div><button class="favorite-button" type="button"
-                                aria-pressed="false" aria-label="Add Student Health Center to favorites"><span
+                            <div class="resource-card__icon"><img src="images/resource-images/JNSP-icon.png"
+                                    alt="JN Student Pantry logo"></div><button class="favorite-button" type="button"
+                                aria-pressed="false" aria-label="Add Jamil Niner Student Pantry to favorites"><span
                                     class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
                         </div>
-                        <span class="resource-card__category">Health &amp; Wellness</span>
-                        <h3>Student Health Center</h3>
-                        <p class="resource-card__description">Access student healthcare information, services, and
-                            appointment scheduling.</p>
-                        <a class="resource-card__link" href="https://studenthealth.charlotte.edu" target="_blank"
+                        <span class="resource-card__category">Basic Needs</span>
+                        <h3>Jamil Niner Student Pantry</h3>
+                        <p class="resource-card__description">The Jamil Niner Student Pantry provides free nutritious
+                            food
+                            and essential resources to support UNC Charlotte students and community members facing food
+                            insecurity.</p>
+                        <a class="resource-card__link" href="https://ninerpantry.charlotte.edu/" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+
+                    <article class="resource-card" data-resource-id="police-public-safety"
+                        data-category="student-life-support"
+                        data-search="police and public safety report safe help security service">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/resource-images/PPS-icon.png"
+                                    alt="Police and Public Safety logo"></div>
+                            <button class="favorite-button" type="button" aria-pressed="false"
+                                aria-label="Add Police and Public Safety to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Student life & support</span>
+                        <h3>Police & Public Safety</h3>
+                        <p class="resource-card__description">UNC Charlotte Police and Public Safety provides campus
+                            security and law enforcement services through community-oriented policing and collaboration
+                            with local agencies.</p>
+                        <a class="resource-card__link" href="https://police.charlotte.edu/" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="housing-residence-life"
+                        data-category="student-life-support"
+                        data-search="housing and residence life campus living amenities apply rent tour">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/resource-images/HRL-icon.png"
+                                    alt="Housing and Residence Life logo"></div>
+                            <button class="favorite-button" type="button" aria-pressed="false"
+                                aria-label="Add Housing and Residence Life to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Student life & support</span>
+                        <h3>Housing & Residence Life</h3>
+                        <p class="resource-card__description">UNC Charlotte Housing offers residence halls with
+                            amenities and welcoming communities that enhance the campus living experience.</p>
+                        <a class="resource-card__link" href="https://housing.charlotte.edu/" target="_blank"
+                            rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
+                    </article>
+
+                    <article class="resource-card" data-resource-id="univeristy-center-academic-excellence"
+                        data-category="academic-support"
+                        data-search="university center for academic excellence ucae tutoring pal academic support">
+                        <div class="resource-card__top">
+                            <div class="resource-card__icon"><img src="images/resource-images/UCAE-icon.png"
+                                    alt="University Center for Academic Excellence logo"></div>
+                            <button class="favorite-button" type="button" aria-pressed="false"
+                                aria-label="Add University Center for Academic Excellence to favorites"><span
+                                    class="favorite-button__icon" aria-hidden="true">&hearts;</span></button>
+                        </div>
+                        <span class="resource-card__category">Academic support</span>
+                        <h3>University Center for Academic Excellence</h3>
+                        <p class="resource-card__description">UNC Charlotte’s University Center for Academic Excellence
+                            provides peer tutoring, peer-assisted learning, and academic support services to help
+                            students succeed in their courses.</p>
+                        <a class="resource-card__link" href="https://ucae.charlotte.edu/" target="_blank"
                             rel="noopener noreferrer">Visit official site <span aria-hidden="true">&#8599;</span></a>
                     </article>
                 </div>
@@ -247,7 +282,6 @@
                     <p id="empty-state-message">Try another search or clear your filters to see all resources.</p>
                     <button id="clear-filters" type="button">Clear filters</button>
                 </div>
-                <!-- <p class="sr-only" id="favorite-status" role="status" aria-live="polite"></p> -->
             </section>
         </div>
     </main>
@@ -255,7 +289,7 @@
     <script src="js/auth.js"></script>
     <script src="js/t-header.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/test.js"></script>
+    <script src="js/resources.js"></script>
 
 </body>
 

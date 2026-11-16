@@ -1,19 +1,11 @@
 (() => {
-  //   const FAVORITES_KEY = "niner-atlas-resource-favorites";
-
   const resourceGrid = document.getElementById("resource-grid");
   const filterButtons = Array.from(document.querySelectorAll(".filter-button"));
-
-  // Updated to match the new HTML
   const searchInput = document.getElementById("searchbar");
-
   const favoriteCount = document.getElementById("favorite-count");
-  const favoriteStatus = document.getElementById("favorite-status");
-
   const emptyState = document.getElementById("empty-state");
   const emptyStateTitle = document.getElementById("empty-state-title");
   const emptyStateMessage = document.getElementById("empty-state-message");
-
   const clearFiltersButton = document.getElementById("clear-filters");
 
   let activeFilter = "all";
@@ -23,38 +15,14 @@
 
   // Read saved favorites from localStorage
   async function readStoredFavorites() {
-    // try {
-    //   const stored = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
-
-    //   return Array.isArray(stored) ? stored : [];
-    // } catch (error) {
-    //   return [];
-    // }
     try {
       const resources = await API.getFavoriteResources();
 
-      return Array.isArray(resources)
-        ? resources.map((resource) => resource.name)
-        : [];
+      if (!Array.isArray(resources)) {
+        throw new Error("Invalid favorites response");
+      }
 
-      // const favs = []
-      // for (let i = 0; i <k.length; i++){
-      //     favorites.add(k[i]);
-      //     // favs.push(k[i])
-      // }
-      // const newk = [];
-      // for (let key in k){
-      //     console.log(k[key]["name"])
-      //     newk.push(k[key]["name"])
-
-      // }
-      // Object.entries(k).forEach(([key, value]) => {
-      //     console.log(key, value)
-      // })
-      // for(let i = 0; i < k.length; i++){
-      //     console.log(k.name)
-      // }
-      // console.log(k)
+      return resources.map((resource) => resource.name);
     } catch (error) {
       console.log("Failed to read user favorited resources:", error);
       return [];
@@ -66,30 +34,8 @@
 
     const validIds = new Set(cards.map((card) => card.dataset.resourceId));
     favorites = new Set(storedFavorites.filter((id) => validIds.has(id)));
-
-    // console.log("ffff", favorites);
+    // console.log(favorites);
   }
-
-  // Only keep favorites that exist on the page
-
-  //   favorites = new Set(Object.values(readStoredFavorites()).filter((id) => validIds.has(id)));
-  //   console.log(favorites)
-  // let favorites = readStoredFavorites()
-  // console.log(favorites)
-
-  // Save favorites
-  //   async function saveFavorites() {
-  //     try {
-  //       //   const k = await API.addFavoriteResource(Array.from(favorites))
-  //       localStorage.setItem(
-  //         FAVORITES_KEY,
-  //         JSON.stringify(Array.from(favorites)),
-  //       );
-  //       //   console.log("yooooo",k)
-  //     } catch (error) {
-  //       console.warn("Unable to save favorites:", error);
-  //     }
-  //   }
 
   // Update favorite buttons and counter
   function updateFavoriteControls() {
@@ -198,49 +144,45 @@
   resourceGrid.addEventListener("click", async (event) => {
     const favoriteButton = event.target.closest(".favorite-button");
 
-    if (!favoriteButton) return;
+    if (!favoriteButton || favoriteButton.disabled) return;
 
     const card = favoriteButton.closest(".resource-card");
-
     if (!card) return;
 
     const id = card.dataset.resourceId;
-    // const name = card.querySelector("h3")?.textContent.trim() || "Resource";
-    const resource = {
-      name: id,
-    };
+    const resource = { name: id };
+    const wasFavorite = favorites.has(id);
 
-    try {
-      if (favorites.has(id)) {
-        //   favorites.delete(id);
-        //delete favorite
-        //   if (favoriteStatus) {
-        //     favoriteStatus.textContent = `${name} removed from favorites.`;
-        //   }
-        await API.deleteFavoriteResource(resource);
-      } else {
-        //   favorites.add(id);
-        // console.log(typeof id)
-
-        await API.addFavoriteResource(resource);
-        //   console.log(id)
-        //add favorite
-
-        //   if (favoriteStatus) {
-        //     favoriteStatus.textContent = `${name} added to favorites.`;
-        //   }
-      }
-      await loadFavorites();
-      updateFavoriteControls();
-      applyFilters();
-    } catch (error) {
-      console.error("Failed to update favorites:", error);
+    if (wasFavorite) {
+      favorites.delete(id);
+    } else {
+      favorites.add(id);
     }
 
-    // saveFavorites();
-    // readStoredFavorites()
+    updateFavoriteControls();
+    applyFilters();
+    favoriteButton.disabled = true;
 
-    favoriteButton.disabled = false;
+    try {
+      if (wasFavorite) {
+        await API.deleteFavoriteResource(resource);
+      } else {
+        await API.addFavoriteResource(resource);
+      }
+    } catch (error) {
+      console.error("Failed to update favorite:", error);
+
+      if (wasFavorite) {
+        favorites.add(id);
+      } else {
+        favorites.delete(id);
+      }
+
+      updateFavoriteControls();
+      applyFilters();
+    } finally {
+      favoriteButton.disabled = false;
+    }
   });
 
   // Live search
