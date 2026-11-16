@@ -1,0 +1,199 @@
+/* Base Page & Font Setup */
+body,
+html {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+}
+
+.resourcePg-content {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+    text-align: center;
+}
+
+/* Page Header */
+.title {
+    font-size: 2.25rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-top: 0;
+    margin-bottom: 32px;
+    padding-bottom: 5%;
+}
+
+/* Search Bar  */
+.searchbar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 480px;
+    padding: 12px 24px;
+    border: 1.5px solid;
+    border-color: var(--searchbar-color);
+    border-radius: 50px;
+    margin-bottom: 48px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+}
+
+.searchbar-field {
+    margin: 0;
+    /* color: #718096; */
+    font-size: 0.95rem;
+    border: none;
+    outline: none;
+    width: 100%;
+    background-color: #ffffff;
+}
+
+.submit {
+    /* border-color: var(--niner-green); */
+    background-color: #ffffff;
+    /* border-radius: 30px; */
+    cursor: pointer;
+    width: 50px;
+    height: 50px;
+    border: none;
+}
+
+/* .submit:hover {
+    border-radius: 100px;
+    border-color: var(--niner-green);
+    background-color: #414a54;
+} */
+
+.search-icon {
+    width: 30px;
+    height: 30px;
+    /* max-width: none; */
+    background-color: transparent;
+    /* color: red;
+    fill: none; */
+}
+
+/* Featured Resources Outer Box */
+.featured-resources {
+    border: 1px solid;
+    border-color: var(--resources-outer-box);
+    border-radius: 24px;
+    padding: 32px;
+    box-sizing: border-box;
+    text-align: left;
+    /* padding-bottom: 10%; */
+}
+
+
+.featured-resources-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 24px;
+    /* padding-top: 10%; */
+}
+
+.featured-resources-header h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.btn-view {
+    background: none;
+    border: none;
+    color: var(--niner-green);
+    /* color: #005035; */
+    font-weight: 500;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: none;
+}
+
+/* Cards Layout Grid */
+.resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    /* padding-top: 10%; */
+}
+
+/* Individual Card */
+.resource {
+    /* background-color: #e2e9dc; */
+    background-color: var(--resource-card);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    min-width: 0;
+    box-sizing: border-box;
+
+    transition: transform .3s ease;
+}
+
+.resource:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 20px var(--resource-card-hover);
+}
+
+/* .resource:hover { */
+    /* width: ; */
+/* } */
+
+.resource-img {
+    width: 100%;
+    height: 140px;
+    border-radius: 14px;
+    object-fit: cover;
+    background-color: #cbd5e0;
+}
+
+.resource-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 14px 0 6px;
+    color: var(--text-primary);
+}
+
+.resource-info {
+    font-size: 0.85rem;
+    /* color: #4a5568; */
+    color: var(--text-primary);
+    line-height: 1.4;
+    margin: 0 0 16px 0;
+    flex-grow: 1;
+}
+
+/* More Info A tag */
+.btn-more {
+    width: 100%;
+    background-color: var(--niner-green);
+    /* background-color: --niner-green; */
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 0;
+    font-size: .95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-more:hover {
+    opacity: 0.7;
+}
