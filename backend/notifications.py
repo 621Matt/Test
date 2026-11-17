@@ -3,8 +3,8 @@ import os
 import logging
 from pathlib import Path
 from html import escape
-
-from dotenv import load_dotenv
+from infisical_sdk import InfisicalSDKClient
+from dotenv import load_dotenv, set_key
 from fastapi_mail import (
     FastMail,
     MessageSchema,
@@ -12,30 +12,78 @@ from fastapi_mail import (
     MessageType
 )
 
-# Load the backend .env file.
 ENV_PATH = Path(__file__).resolve().parent / ".env"
-
 load_dotenv(ENV_PATH)
-
-logger = logging.getLogger(__name__)
 
 required_vars = [
     "MAIL_USERNAME",
     "MAIL_PASSWORD",
-    "MAIL_FROM"
+    "MAIL_FROM",
+    "INFISICAL_CLIENT_ID",
+    "INFISICAL_CLIENT_SECRET",
+    "INFISICAL_PROJECT_ID",
+    "INFISICAL_ENVIRONMENT"
 ]
 
-missing_vars = [
-    var for var in required_vars
-    if not os.getenv(var)
-]
+logger = logging.getLogger(__name__)
 
-if missing_vars:
-    raise RuntimeError(
-        f"Missing email environment variables: {missing_vars}. "
-        f"Check your .env file at {ENV_PATH}"
+def var_checker():
+    for var in required_vars:
+        if not os.getenv(var):
+            set_key(ENV_PATH, var, "")
+
+
+# Retrieve mail info from Infisical, we do this so the password to access the Niner Atlas gmail isnt hardcoded 
+# Since, it would not be possible for the information to be created into the .env file without it being hardcoded
+def Retrieve_Email_Credentials():
+    
+    if os.getenv("MAIL_USERNAME") and os.getenv("MAIL_PASSWORD"):
+        logger.info("Mail Parameters are already populated")
+        return
+    
+    client = InfisicalSDKClient(host="https://app.infisical.com")
+    client.auth.universal_auth.login(
+        os.environ.get("INFISICAL_CLIENT_ID"),
+        os.environ.get("INFISICAL_CLIENT_SECRET")
     )
-
+    
+    E_usr = client.secrets.get_secret_by_name(
+        secret_name="MAIL_USERNAME",
+        project_id=os.environ.get("INFISICAL_PROJECT_ID"),
+        environment_slug=os.environ.get("INFISICAL_ENVIRONMENT"),
+        secret_path="/"
+    )
+    
+    E_pass = client.secrets.get_secret_by_name(
+        secret_name="MAIL_PASSWORD",
+        project_id=os.environ.get("INFISICAL_PROJECT_ID"),
+        environment_slug=os.environ.get("INFISICAL_ENVIRONMENT"),
+        secret_path="/"
+    )
+    
+    E_from = client.secrets.get_secret_by_name(
+        secret_name="MAIL_FROM",
+        project_id=os.environ.get("INFISICAL_PROJECT_ID"),
+        environment_slug=os.environ.get("INFISICAL_ENVIRONMENT"),
+        secret_path="/"
+    )
+    
+    if not E_usr.secretValue or not E_pass.secretValue or not E_from.secretValue:
+        raise RuntimeError (
+            f"Unable to grab Email Credentials from Infisical"
+        )
+        
+    
+    set_key(ENV_PATH, "MAIL_USERNAME", E_usr.secretValue)
+    set_key(ENV_PATH, "MAIL_PASSWORD", E_pass.secretValue)
+    set_key(ENV_PATH, "MAIL_FROM", E_from.secretValue)
+    return
+    
+        
+        
+var_checker()
+Retrieve_Email_Credentials()
+load_dotenv(ENV_PATH, override=True)
 
 # Mailtrap SMTP configuration.
 conf = ConnectionConfig(
@@ -145,4 +193,3 @@ async def sendEmail(user, events):
     except Exception:
         logger.exception("Failed to send Niner Atlas email")
         raise
-

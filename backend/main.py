@@ -289,3 +289,8 @@ async def GetFavoriteResourceByUserHandler(db: db_dependency, payload: dict = De
 # async def CreateCalendarObjectHandler(item: CalendarObjectValidation, db: db_dependency,payload: dict = Depends(validate_token)):
 #     owner = FindUser(payload.get('sub'), db)
 #     return CreateCalendarObject(owner.id, item, db)
+
+
+# Add-on: email the signed-in user events dated today through next week.
+from signin_email_hook import install_signin_email
+install_signin_email(app)

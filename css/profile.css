@@ -228,9 +228,7 @@ html {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
+    margin-top: 2px;
 }
 
 .profile-card__footer p {

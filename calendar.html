@@ -26,6 +26,7 @@
     </script>
 
     <!-- importing the calendar via CDN-->
+    <!-- temp hosting via cdn / self host in project later to prevent browser tracking errors -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
     <!-- <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/main.min.css" rel="stylesheet"> -->
 
@@ -48,7 +49,7 @@
     <t-header></t-header>
 
     <main class="calendar-page">
-        <div class="calendar-container">
+        <section class="calendar-container" aria-label="Calendar and event management">
             <div id="calendar"></div>
             <dialog id="myModal">
                 <div class="modal-content">
@@ -62,7 +63,7 @@
                         <input type="datetime-local" id="start" name="start" required />
 
                         <label for="end">Ends: </label>
-                        <input type="datetime-local" id="end" name="end" />
+                        <input type="datetime-local" id="end" name="end"/>
 
                         <label for="info">Description: </label>
                         <textarea id="info" name="info" maxlength="255"></textarea>
@@ -120,16 +121,16 @@
                 </div>
             </dialog>
 
-        </div>
-        </div>
-
+        </section>
     </main>
 
 
     <!-- Shared header -->
     <script src="js/auth.js"></script>
     <script src="js/t-header.js"></script>
+
     <script src="js/api.js"></script>
+
     <script src="js/calendar.js"></script>
 
 </body>
