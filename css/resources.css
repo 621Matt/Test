@@ -199,14 +199,16 @@ input {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
+  border: 1px solid var(--resource-icon-color);
   transition:
-    border-color 0.18s ease,
+    transform 0.15s ease,
+    border-color 0.15s ease,
     box-shadow 0.18s ease;
 }
 
 .resource-card:hover {
-  border-color: rgba(0, 80, 53, 0.42);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px var(--resource-card-hover);
 }
 
 .resource-card__top {
@@ -303,7 +305,7 @@ input {
 }
 
 .resource-card__description {
-  display:block;
+  display: block;
   flex-grow: 1;
   min-height: 42px;
   margin: 7px 0 13px;

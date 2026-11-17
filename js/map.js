@@ -1,22 +1,18 @@
-// ---Problems---
-//two markers at same location should display side by side but instead newer marker overlaps old
-
 var markersLayer = L.layerGroup();
 var map = L.map("map", {
   // maxZoom: 18,
   // minZoom: 10,
 }).setView([35.3064, -80.7341], 15);
+window.addEventListener("resize", () => {
+  map.invalidateSize();
+});
 
-var oms = new OverlappingMarkerSpiderfier(map, { keepSpiderfied: true, legWeight: 6.0});
+var oms = new OverlappingMarkerSpiderfier(map, {
+  keepSpiderfied: true,
+  legWeight: 6.0,
+});
 oms.legColors.usual = "#046A38";
 oms.legColors.highlighted = "#A49665";
-
-// var popup = new L.Popup();
-// oms.addListener('click', function(marker) {
-//   popup.setContent(marker.desc);
-//   popup.setLatLng(marker.getLatLng());
-//   map.openPopup(popup);
-// });
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution:
@@ -113,7 +109,7 @@ async function getEvents() {
       // Making event markers for map
       const lat = filteredEvents[i][3];
       const long = filteredEvents[i][4];
-      const formattedTime = new Date(filteredEvents[i][1]).toDateString();
+      const formattedTime = new Date(filteredEvents[i][1]).toLocaleDateString();
       const markerInfo = document.createElement("div");
       markerInfo.className = "marker-info";
       markerInfo.innerHTML =
