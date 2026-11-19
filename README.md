@@ -13,7 +13,7 @@ It is a student calendar that can curate schedules and pull live information abo
 ### Software Needed to run
 - Live Server Extenstion - VSCODE
 - Command to install dependencies
-     - `pip install fastapi-mail fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests geopy tzdata thefuzz`
+     - `pip install fastapi-mail fastapi uvicorn sqlalchemy pydantic pymysql PyJWT requests geopy tzdata thefuzz infisicalsdk`
 - Python Version 3.15 or greater to run 
 - Command needed to run
     - `python -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000`
