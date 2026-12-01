@@ -1,6 +1,7 @@
 # G6-Sweet-Liberty-Niner-Atlas
 Calander App w/ smart features
 
+
 ## NOTE
 Frontend and backend work are being done in Parallel on their respective dev branch. The CURRENT working dev branch is **updated_working_dev**.
 
@@ -20,28 +21,25 @@ It is a student calendar that can curate schedules and pull live information abo
 ---
 
 ## Features
-- Calander
-- Account Creation
-- Canvas Calendar ICS Import & Export
-- Resource Page
-- Email Notifications
-- Maps
-
+- Calander **
+- Account Creation **
+- Canvas RSS Feed
+- Resource Fetch
+- To Do List
+    - Smart Sorting
+    - importing orther calendars
+    - exporting calendar data
 ---
 
 ## Software Stack
 ### Frontend
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
-- Web Components
-- Google Fonts
 
 ### Backend
-- MySQL
-- MySQL Workbench
-- Python (FastAPI) and (FastAPI-Mail)
-
+- SQL-Lite3
+- Python (FastAPI)
 
 ---
 # Team Members
