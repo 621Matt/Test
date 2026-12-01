@@ -1,5 +1,5 @@
 # G6-Sweet-Liberty-Niner-Atlas
-Calander App w/ smart features
+Calendar, Campus Resource, and Map Application for students
 
 
 ## NOTE
